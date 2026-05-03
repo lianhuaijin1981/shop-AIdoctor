@@ -14,6 +14,8 @@ const CustomerPage = lazy(() => import('./pages/CustomerPage'))
 const ContractPage = lazy(() => import('./pages/ContractPage'))
 const ReportPage = lazy(() => import('./pages/ReportPage'))
 const AssistantPage = lazy(() => import('./pages/AssistantPage'))
+const PricingPage = lazy(() => import('./components/billing/PricingPage'))
+const SubscriptionManager = lazy(() => import('./components/billing/SubscriptionManager'))
 
 function PageLoader() {
   return (
@@ -34,11 +36,12 @@ export default function App() {
   return (
     <HashRouter>
       <Routes>
+        {/* Auth pages (no sidebar layout) */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        {/* Main app with sidebar */}
         <Route element={<AppShell />}>
-          {/* Auth pages (no sidebar) */}
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          {/* Protected routes */}
           <Route path="/" element={<Suspense fallback={<PageLoader />}><AuthGuard><Dashboard /></AuthGuard></Suspense>} />
           <Route path="/location" element={<Suspense fallback={<PageLoader />}><AuthGuard><LocationPage /></AuthGuard></Suspense>} />
           <Route path="/health" element={<Suspense fallback={<PageLoader />}><AuthGuard><HealthPage /></AuthGuard></Suspense>} />
@@ -48,6 +51,8 @@ export default function App() {
           <Route path="/contract" element={<Suspense fallback={<PageLoader />}><AuthGuard><ContractPage /></AuthGuard></Suspense>} />
           <Route path="/report" element={<Suspense fallback={<PageLoader />}><AuthGuard><ReportPage /></AuthGuard></Suspense>} />
           <Route path="/assistant" element={<Suspense fallback={<PageLoader />}><AuthGuard><AssistantPage /></AuthGuard></Suspense>} />
+          <Route path="/pricing" element={<Suspense fallback={<PageLoader />}><AuthGuard><PricingPage /></AuthGuard></Suspense>} />
+          <Route path="/subscription" element={<Suspense fallback={<PageLoader />}><AuthGuard><SubscriptionManager /></AuthGuard></Suspense>} />
         </Route>
       </Routes>
     </HashRouter>
