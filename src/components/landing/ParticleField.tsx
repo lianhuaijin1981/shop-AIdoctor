@@ -3,16 +3,19 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 
 const PARTICLE_COUNT = 150
+const REPULSION_RADIUS = 2.0
+const REPULSION_FORCE = 0.08
 
 function Particles() {
   const mesh = useRef<THREE.Points>(null)
   const mouse = useRef(new THREE.Vector3(999, 999, 0))
   const [initialized, setInitialized] = useState(false)
 
-  const { positions, velocities, originalPositions } = useMemo(() => {
+  const { positions, velocities, originalPositions, sizes } = useMemo(() => {
     const pos = new Float32Array(PARTICLE_COUNT * 3)
     const vel = new Float32Array(PARTICLE_COUNT * 3)
     const orig = new Float32Array(PARTICLE_COUNT * 3)
+    const sz = new Float32Array(PARTICLE_COUNT)
     for (let i = 0; i < PARTICLE_COUNT; i++) {
       const x = (Math.random() - 0.5) * 12
       const y = (Math.random() - 0.5) * 8
@@ -26,8 +29,9 @@ function Particles() {
       vel[i * 3] = (Math.random() - 0.5) * 0.002
       vel[i * 3 + 1] = (Math.random() - 0.5) * 0.002
       vel[i * 3 + 2] = (Math.random() - 0.5) * 0.001
+      sz[i] = 0.05 + Math.random() * 0.1 // 0.05 - 0.15
     }
-    return { positions: pos, velocities: vel, originalPositions: orig }
+    return { positions: pos, velocities: vel, originalPositions: orig, sizes: sz }
   }, [])
 
   useEffect(() => {
@@ -63,9 +67,8 @@ function Particles() {
       const dy = y - my
       const dz = z
       const dist = Math.sqrt(dx * dx + dy * dy + dz * dz)
-      const repelRadius = 2.5
-      if (dist < repelRadius && dist > 0.01) {
-        const force = (repelRadius - dist) * 0.02
+      if (dist < REPULSION_RADIUS && dist > 0.01) {
+        const force = (REPULSION_RADIUS - dist) * REPULSION_FORCE
         x += (dx / dist) * force
         y += (dy / dist) * force
         z += (dz / dist) * force
@@ -98,10 +101,10 @@ function Particles() {
         />
       </bufferGeometry>
       <pointsMaterial
-        size={0.06}
+        size={0.08}
         color="#FFB800"
         transparent
-        opacity={0.8}
+        opacity={0.6}
         sizeAttenuation
         blending={THREE.AdditiveBlending}
         depthWrite={false}
