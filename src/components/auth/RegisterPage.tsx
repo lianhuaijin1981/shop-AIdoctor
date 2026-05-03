@@ -115,13 +115,6 @@ export default function RegisterPage() {
     setDialogOpen(true)
   }
 
-  const features = [
-    { icon: Sparkles, text: 'AI 驱动的智能选址评估' },
-    { icon: TrendingUp, text: '全方位经营健康诊断' },
-    { icon: Shield, text: '合同风险自动识别' },
-    { icon: Zap, text: '货架陈列优化建议' },
-  ]
-
   return (
     <div className="min-h-screen w-full flex flex-col md:flex-row bg-slate-950">
       {/* Left: Branding */}

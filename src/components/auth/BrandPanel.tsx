@@ -3,8 +3,6 @@ import {
   Store,
   Sparkles,
   TrendingUp,
-  Shield,
-  Zap,
   Users,
   LayoutDashboard,
   Gift,
