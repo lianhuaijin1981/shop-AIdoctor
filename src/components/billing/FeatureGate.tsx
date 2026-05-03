@@ -3,8 +3,8 @@ import { Lock, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { cn } from '../../lib/utils'
 import { Button } from '../ui/button'
-import { useBillingStore } from '../../stores/useBillingStore'
-import { MODULE_TO_FEATURE } from '../../app/billingConstants'
+import { useCreditStore } from '../../stores/useCreditStore'
+import { CREDIT_COSTS, MODULE_TO_FEATURE } from '../../app/billingConstants'
 
 interface FeatureGateProps {
   feature: string
@@ -19,8 +19,10 @@ export default function FeatureGate({
   fallback,
   className,
 }: FeatureGateProps) {
-  const canUseFeature = useBillingStore((s) => s.canUseFeature)
-  const hasAccess = useMemo(() => canUseFeature(feature), [canUseFeature, feature])
+  const credits = useCreditStore((s) => s.credits)
+  const costEntry = CREDIT_COSTS.find((c) => c.module === feature)
+  const cost = costEntry ? costEntry.cost : 10
+  const hasAccess = credits >= cost
   const featureName = MODULE_TO_FEATURE[feature] || feature
 
   // User has access - render children normally
@@ -44,10 +46,10 @@ export default function FeatureGate({
                 <Lock className="w-5 h-5 text-amber-400" />
               </div>
               <h4 className="text-sm font-medium text-slate-200 mb-1">
-                {featureName}需专业版
+                {featureName}需积分
               </h4>
               <p className="text-xs text-slate-500 mb-4">
-                升级后可使用{featureName}及全部高级功能
+                使用{featureName}需要消耗 {cost} 积分，请先充值积分
               </p>
               <FeatureGateUpgradeButton />
             </div>
@@ -69,7 +71,7 @@ function FeatureGateUpgradeButton() {
       onClick={() => navigate('/pricing')}
     >
       <Sparkles className="w-3.5 h-3.5 mr-1" />
-      立即升级
+      充值积分
     </Button>
   )
 }
@@ -78,18 +80,20 @@ function FeatureGateUpgradeButton() {
 export function useFeatureAccess(feature: string): {
   hasAccess: boolean
   isLocked: boolean
-  requiredTier: string
+  requiredCredits: number
 } {
-  const canUseFeature = useBillingStore((s) => s.canUseFeature)
+  const credits = useCreditStore((s) => s.credits)
+  const costEntry = CREDIT_COSTS.find((c) => c.module === feature)
+  const cost = costEntry ? costEntry.cost : 10
 
   return useMemo(() => {
-    const hasAccess = canUseFeature(feature)
+    const hasAccess = credits >= cost
     return {
       hasAccess,
       isLocked: !hasAccess,
-      requiredTier: hasAccess ? 'current' : 'pro',
+      requiredCredits: cost,
     }
-  }, [canUseFeature, feature])
+  }, [credits, cost])
 }
 
 // Inline overlay component for embedding within existing UIs
@@ -101,6 +105,8 @@ interface FeatureOverlayProps {
 export function FeatureOverlay({ feature, className }: FeatureOverlayProps) {
   const navigate = useNavigate()
   const featureName = MODULE_TO_FEATURE[feature] || feature
+  const costEntry = CREDIT_COSTS.find((c) => c.module === feature)
+  const cost = costEntry ? costEntry.cost : 10
 
   return (
     <div className={cn(
@@ -111,10 +117,10 @@ export function FeatureOverlay({ feature, className }: FeatureOverlayProps) {
         <Lock className="w-5 h-5 text-amber-400" />
       </div>
       <p className="text-sm font-medium text-slate-200 mb-1">
-        {featureName}功能已锁定
+        {featureName}需积分
       </p>
       <p className="text-xs text-slate-500 mb-4">
-        此功能需要专业版订阅
+        此功能需要 {cost} 积分，请充值后使用
       </p>
       <Button
         size="sm"
@@ -122,7 +128,7 @@ export function FeatureOverlay({ feature, className }: FeatureOverlayProps) {
         onClick={() => navigate('/pricing')}
       >
         <Sparkles className="w-3.5 h-3.5 mr-1" />
-        升级解锁
+        充值积分
       </Button>
     </div>
   )

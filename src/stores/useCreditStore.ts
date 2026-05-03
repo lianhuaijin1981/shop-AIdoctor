@@ -11,6 +11,13 @@ export interface CreditHistory {
   balance: number
 }
 
+export interface CreditCost {
+  module: string
+  label: string
+  cost: number
+  icon: string
+}
+
 export interface RechargeTier {
   id: string
   amount: number
@@ -23,11 +30,22 @@ export interface RechargeTier {
 
 export const RECHARGE_TIERS: RechargeTier[] = [
   { id: 't10', amount: 10, credits: 10, bonus: 0, label: '体验', color: 'slate' },
-  { id: 't50', amount: 50, credits: 50, bonus: 10, label: '入门', color: 'sky' },
-  { id: 't100', amount: 100, credits: 100, bonus: 20, label: '推荐', color: 'amber', recommended: true },
-  { id: 't200', amount: 200, credits: 200, bonus: 60, label: '进阶', color: 'emerald' },
-  { id: 't500', amount: 500, credits: 500, bonus: 250, label: '专业', color: 'violet' },
-  { id: 't1000', amount: 1000, credits: 1000, bonus: 1000, label: '企业', color: 'rose' },
+  { id: 't50', amount: 50, credits: 60, bonus: 10, label: '入门', color: 'sky' },
+  { id: 't100', amount: 100, credits: 120, bonus: 20, label: '推荐', color: 'amber', recommended: true },
+  { id: 't200', amount: 200, credits: 260, bonus: 60, label: '进阶', color: 'emerald' },
+  { id: 't500', amount: 500, credits: 750, bonus: 250, label: '专业', color: 'violet' },
+  { id: 't1000', amount: 1000, credits: 2000, bonus: 1000, label: '企业', color: 'rose' },
+]
+
+export const CREDIT_COSTS: CreditCost[] = [
+  { module: 'location', label: 'AI选址评估', cost: 10, icon: 'MapPin' },
+  { module: 'health', label: 'AI经营诊断', cost: 10, icon: 'Activity' },
+  { module: 'shelf', label: 'AI货架陈列', cost: 10, icon: 'Camera' },
+  { module: 'product', label: 'AI选品优化', cost: 10, icon: 'Layers' },
+  { module: 'customer', label: 'AI客群分析', cost: 10, icon: 'Users' },
+  { module: 'contract', label: 'AI合同审核', cost: 10, icon: 'FileText' },
+  { module: 'report', label: 'AI诊断报告', cost: 20, icon: 'ClipboardList' },
+  { module: 'assistant', label: 'AI助手对话', cost: 2, icon: 'GraduationCap' },
 ]
 
 const COST_PER_DIAGNOSIS = 10
@@ -35,6 +53,7 @@ const COST_PER_REPORT = 20
 const REGISTER_BONUS = 100
 const DAILY_CHECKIN_CREDITS = 2
 const SHARE_BONUS = 5
+const INVITE_BONUS = 20
 
 function generateId(): string {
   return Math.random().toString(36).substring(2, 15) + Date.now().toString(36)
@@ -56,6 +75,7 @@ interface CreditState {
   recharge: (tierId: string) => boolean
   dailyCheckin: () => { success: boolean; message: string }
   shareBonus: () => { success: boolean; message: string }
+  inviteBonus: () => { success: boolean; message: string }
   getCostForModule: (module: string) => number
 }
 
@@ -219,6 +239,27 @@ export const useCreditStore = create<CreditState>()(
         })
 
         return { success: true, message: `分享成功！获得${SHARE_BONUS}积分` }
+      },
+
+      inviteBonus: () => {
+        const state = get()
+        const newBalance = state.credits + INVITE_BONUS
+        const historyItem: CreditHistory = {
+          id: generateId(),
+          type: 'earn',
+          amount: INVITE_BONUS,
+          reason: '邀请好友奖励',
+          timestamp: new Date().toISOString(),
+          balance: newBalance,
+        }
+
+        set({
+          credits: newBalance,
+          totalEarned: state.totalEarned + INVITE_BONUS,
+          history: [historyItem, ...state.history],
+        })
+
+        return { success: true, message: `邀请成功！获得${INVITE_BONUS}积分` }
       },
 
       getCostForModule: (module: string) => {

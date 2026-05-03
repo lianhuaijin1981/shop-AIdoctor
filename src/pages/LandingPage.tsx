@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import {
   MapPin, Activity, Camera, Layers, Users, FileText, ClipboardList, GraduationCap,
-  PlayCircle, ArrowRight, Zap, Shield, CheckCircle2, Star,
+  PlayCircle, ArrowRight, Zap, Shield, CheckCircle2, Star, ChevronDown, Sparkles, Wallet, Gift, Tag,
 } from 'lucide-react'
 import { Link } from 'react-router'
 import Navbar from '@/components/landing/Navbar'
@@ -580,93 +580,253 @@ function DemoSection() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Section 6 — Pricing Teaser (积分制)                                */
+/*  Section 6 — Pricing (纯积分制 · 按需付费)                          */
 /* ------------------------------------------------------------------ */
 
-const pricingCards = [
+const creditUsageItems = [
+  { label: 'AI选址评估', cost: 10, icon: MapPin },
+  { label: 'AI经营诊断', cost: 10, icon: Activity },
+  { label: 'AI货架陈列', cost: 10, icon: Camera },
+  { label: 'AI选品优化', cost: 10, icon: Layers },
+  { label: 'AI客群分析', cost: 10, icon: Users },
+  { label: 'AI合同审核', cost: 10, icon: FileText },
+  { label: 'AI诊断报告', cost: 20, icon: ClipboardList },
+  { label: 'AI助手对话', cost: 2, icon: GraduationCap },
+]
+
+const rechargeTiers = [
+  { amount: 10, credits: 10, bonus: 0, label: '体验', color: 'slate', text: 'text-slate-400', bg: 'bg-slate-900/40', border: 'border-slate-700/50', iconBg: 'bg-slate-500/15' },
+  { amount: 50, credits: 60, bonus: 10, label: '入门', color: 'sky', text: 'text-sky-400', bg: 'bg-sky-900/20', border: 'border-sky-700/40', iconBg: 'bg-sky-500/15' },
+  { amount: 100, credits: 120, bonus: 20, label: '★推荐★', color: 'amber', text: 'text-amber-400', bg: 'bg-amber-900/20', border: 'border-amber-500/60', iconBg: 'bg-amber-500/15', recommended: true },
+  { amount: 200, credits: 260, bonus: 60, label: '进阶', color: 'emerald', text: 'text-emerald-400', bg: 'bg-emerald-900/20', border: 'border-emerald-700/40', iconBg: 'bg-emerald-500/15' },
+  { amount: 500, credits: 750, bonus: 250, label: '专业', color: 'violet', text: 'text-violet-400', bg: 'bg-violet-900/20', border: 'border-violet-700/40', iconBg: 'bg-violet-500/15' },
+  { amount: 1000, credits: 2000, bonus: 1000, label: '企业', color: 'rose', text: 'text-rose-400', bg: 'bg-rose-900/20', border: 'border-rose-700/40', iconBg: 'bg-rose-500/15' },
+]
+
+const featureCategories = [
   {
-    title: '注册送100积分',
-    desc: '新用户注册立即获得100积分，可免费体验10次AI诊断',
-    accent: 'green',
-    icon: <Star className="w-5 h-5" />,
+    id: 'store',
+    emoji: '🏪',
+    title: '店铺基础',
+    features: ['店铺信息管理', '店铺分类配置（商圈×业态×模式）', '营业时间管理', '多店铺切换', '店铺位置地图标注', '店铺二维码生成'],
   },
   {
-    title: '¥100得120积分',
-    desc: '充越多送越多，充值100元得120积分（含赠送20积分）',
-    accent: 'amber',
-    badge: '推荐',
-    icon: <Zap className="w-5 h-5" />,
+    id: 'ai',
+    emoji: '🧠',
+    title: 'AI诊断',
+    features: ['AI选址评估 — 10积分/次', 'AI经营诊断 — 10积分/次', 'AI货架陈列 — 10积分/次', 'AI选品优化 — 10积分/次', 'AI客群分析 — 10积分/次', 'AI合同审核 — 10积分/次', 'AI诊断报告 — 20积分/次', 'AI助手对话 — 2积分/次'],
   },
   {
-    title: '积分永久有效',
-    desc: '积分不会过期，随时可用，无时间限制',
-    accent: 'blue',
-    icon: <Shield className="w-5 h-5" />,
+    id: 'data',
+    emoji: '📊',
+    title: '数据分析',
+    features: ['经营看板总览', '销售趋势分析', '利润分析报表', '库存预警提醒', '同比环比分析', '时段销售分析', '品类销售排行', '坪效分析', '客单价趋势', '转化率追踪'],
+  },
+  {
+    id: 'marketing',
+    emoji: '🎯',
+    title: '营销工具',
+    features: ['促销方案建议', '会员管理系统', '优惠券生成', '营销活动策划', '朋友圈文案生成', '节日营销提醒', '满减策略推荐', '会员生日提醒'],
+  },
+  {
+    id: 'supply',
+    emoji: '📦',
+    title: '供应链',
+    features: ['供应商管理', '智能采购建议', '库存优化分析', '临期商品预警', '订货提醒', '进货成本分析', '供应商比价', '周转率分析'],
+  },
+  {
+    id: 'finance',
+    emoji: '💰',
+    title: '财务管理',
+    features: ['收支记录管理', '成本结构分析', '智能定价建议', '盈亏平衡点计算', '现金流预测', '毛利率分析', '费用分类统计', '月度对账单'],
+  },
+  {
+    id: 'staff',
+    emoji: '👥',
+    title: '员工管理',
+    features: ['排班管理', '绩效考核', '提成自动计算', '培训资料库', 'AI招聘助手', '考勤记录', '工时统计', '薪资概览'],
+  },
+  {
+    id: 'sync',
+    emoji: '📱',
+    title: '多端同步',
+    features: ['Web端管理后台', 'iOS原生应用', 'Android原生应用', '鸿蒙系统适配', 'PWA离线访问', '数据云端备份', '多端实时同步'],
+  },
+  {
+    id: 'security',
+    emoji: '🔒',
+    title: '安全合规',
+    features: ['端到端数据加密', '隐私保护合规', '细粒度权限管理', '操作日志审计', '合规检查提醒', '数据备份恢复', '账号安全保护'],
+  },
+  {
+    id: 'bonus',
+    emoji: '🎁',
+    title: '积分福利',
+    features: ['注册即送100积分', '每日签到 +2积分', '分享朋友圈 +5积分', '邀请好友 +20积分', '活动 bonus 加成', '积分永久有效', '随时退款保障'],
   },
 ]
 
-function PricingSection() {
-  const accentMap: Record<string, { bg: string; text: string; border: string; cardBg: string }> = {
-    green: {
-      bg: 'bg-[rgba(76,175,124,0.15)]',
-      text: 'text-[#4CAF7C]',
-      border: 'border-[rgba(76,175,124,0.3)]',
-      cardBg: 'from-[rgba(76,175,124,0.08)]',
-    },
-    amber: {
-      bg: 'bg-[rgba(255,184,0,0.15)]',
-      text: 'text-amber-accent',
-      border: 'border-[rgba(255,184,0,0.3)]',
-      cardBg: 'from-[rgba(255,184,0,0.08)]',
-    },
-    blue: {
-      bg: 'bg-[rgba(91,141,239,0.15)]',
-      text: 'text-[#5B8DEF]',
-      border: 'border-[rgba(91,141,239,0.3)]',
-      cardBg: 'from-[rgba(91,141,239,0.08)]',
-    },
-  }
+function FeatureCategoryCard({ category }: { category: typeof featureCategories[0] }) {
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <motion.div variants={staggerItem}>
+      <div className="glass-card rounded-xl overflow-hidden">
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="w-full flex items-center justify-between p-5 text-left hover:bg-white/[0.02] transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">{category.emoji}</span>
+            <div>
+              <h3 className="text-title-md text-bone">{category.title}</h3>
+              <p className="text-body-sm text-fog">{category.features.length} 项权益</p>
+            </div>
+          </div>
+          <ChevronDown className={`w-5 h-5 text-fog transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`} />
+        </button>
+        <motion.div
+          initial={false}
+          animate={{ height: expanded ? 'auto' : 0, opacity: expanded ? 1 : 0 }}
+          transition={{ duration: 0.3, ease: 'easeInOut' }}
+          className="overflow-hidden"
+        >
+          <div className="px-5 pb-5 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {category.features.map((feature, i) => (
+                <div key={i} className="flex items-center gap-2 py-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span className="text-body-sm text-cloud">{feature}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </motion.div>
+  )
+}
 
+function PricingSection() {
   return (
     <section className="relative py-24 bg-[#0D0D12]">
-      <div className="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+
+        {/* ── Header ── */}
         <FadeIn className="text-center mb-16">
-          <h2 className="font-display text-display-md text-bone mb-4">按需付费，无月费压力</h2>
+          <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/20 rounded-full px-4 py-1.5 mb-6">
+            <Zap className="w-4 h-4 text-amber-400" />
+            <span className="text-caption text-amber-400">纯积分制 · 按需付费</span>
+          </div>
+          <h2 className="font-display text-display-md text-bone mb-4">
+            注册即送100积分，用多少付多少
+          </h2>
+          <p className="text-body-lg text-fog">
+            无月费 · 无订阅 · 积分永久有效 · 随时退款
+          </p>
         </FadeIn>
 
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6" stagger={0.1}>
-          {pricingCards.map((card, i) => {
-            const a = accentMap[card.accent]
-            const isHighlight = card.accent === 'amber'
+        {/* ── Credit Usage Standards ── */}
+        <FadeIn delay={0.1} className="mb-6">
+          <h3 className="text-title-md text-bone mb-4 flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-amber-400" />
+            积分消费标准
+          </h3>
+        </FadeIn>
+        <StaggerContainer className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-16" stagger={0.05}>
+          {creditUsageItems.map((item, i) => {
+            const Icon = item.icon
             return (
               <motion.div key={i} variants={staggerItem}>
-                <div className={`relative rounded-xl p-6 h-full flex flex-col items-center text-center transition-all duration-300 ${
-                  isHighlight
-                    ? `bg-gradient-to-b ${a.cardBg} to-[rgba(44,45,54,0.6)] border ${a.border}`
-                    : 'glass-card'
-                }`}>
-                  {card.badge && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#FFB800] text-[#0D0D12] text-xs font-semibold px-3 py-1 rounded-full">
-                      {card.badge}
-                    </span>
-                  )}
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${a.bg} ${a.text}`}>
-                    {card.icon}
+                <div className="glass-card rounded-xl p-4 text-center h-full flex flex-col items-center justify-center hover:border-amber-500/30 transition-colors duration-300">
+                  <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center mb-2">
+                    <Icon className="w-5 h-5 text-amber-400" />
                   </div>
-                  <h3 className="text-title-md text-bone mb-2">{card.title}</h3>
-                  <p className="text-body-sm text-fog flex-1">{card.desc}</p>
+                  <p className="text-body-sm text-bone font-medium leading-tight">{item.label}</p>
+                  <p className="text-caption text-amber-400 mt-1">{item.cost}积分/次</p>
                 </div>
               </motion.div>
             )
           })}
         </StaggerContainer>
 
-        <FadeIn delay={0.3} className="text-center mt-10">
-          <Link to="/pricing" className="btn-ghost inline-flex">
-            查看完整充值方案
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+        {/* ── Recharge Tiers ── */}
+        <FadeIn delay={0.1} className="mb-6">
+          <h3 className="text-title-md text-bone mb-4 flex items-center gap-2">
+            <Wallet className="w-5 h-5 text-amber-400" />
+            积分充值档位
+          </h3>
         </FadeIn>
+        <StaggerContainer className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-20" stagger={0.08}>
+          {rechargeTiers.map((tier, i) => {
+            const total = tier.credits + tier.bonus
+            return (
+              <motion.div key={i} variants={staggerItem}>
+                <div className={`relative rounded-xl p-5 h-full flex flex-col items-center text-center transition-all duration-300 ${
+                  tier.recommended
+                    ? `bg-gradient-to-b from-amber-500/10 to-[rgba(44,45,54,0.6)] border-2 border-amber-500/60 shadow-lg shadow-amber-500/10`
+                    : `glass-card hover:bg-slate-800/40`
+                }`}>
+                  {tier.recommended && (
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#FFB800] text-[#0D0D12] text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap">
+                      最超值
+                    </span>
+                  )}
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-3 ${tier.iconBg}`}>
+                    <span className={`font-display text-data-md ${tier.text}`}>¥{tier.amount}</span>
+                  </div>
+                  <div className="mb-1">
+                    <span className="text-data-md text-bone font-semibold">{total}</span>
+                    <span className="text-body-sm text-fog ml-1">积分</span>
+                  </div>
+                  {tier.bonus > 0 && (
+                    <span className={`text-xs font-medium mb-2 ${tier.text}`}>+{tier.bonus} 赠送</span>
+                  )}
+                  {tier.bonus === 0 && <span className="text-xs text-fog mb-2">无赠送</span>}
+                  <span className={`text-caption mt-auto ${tier.recommended ? 'text-amber-400' : 'text-fog'}`}>{tier.label}</span>
+                </div>
+              </motion.div>
+            )
+          })}
+        </StaggerContainer>
+
+        {/* ── 60+ Features ── */}
+        <FadeIn delay={0.1} className="mb-6">
+          <h3 className="text-title-md text-bone mb-2 flex items-center gap-2">
+            <Gift className="w-5 h-5 text-amber-400" />
+            全部权益一览
+          </h3>
+          <p className="text-body-sm text-fog mb-6">
+            共 <span className="text-amber-400 font-semibold">{featureCategories.reduce((s, c) => s + c.features.length, 0)}</span> 项权益，注册即可免费体验
+          </p>
+        </FadeIn>
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-16" stagger={0.06}>
+          {featureCategories.map((cat) => (
+            <FeatureCategoryCard key={cat.id} category={cat} />
+          ))}
+        </StaggerContainer>
+
+        {/* ── CTA ── */}
+        <FadeIn delay={0.2} className="text-center">
+          <div className="glass-card rounded-2xl p-8 sm:p-12 max-w-2xl mx-auto">
+            <h3 className="font-display text-display-md text-bone mb-3">
+              准备好开始了吗？
+            </h3>
+            <p className="text-body-sm text-fog mb-8">
+              注册即送100积分，立即体验全部AI诊断功能
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link to="/pricing" className="btn-primary py-3.5 px-8 text-lg w-full sm:w-auto justify-center">
+                <Zap className="w-5 h-5" />
+                立即充值积分
+              </Link>
+              <Link to="/register" className="btn-ghost py-3.5 px-8 text-lg w-full sm:w-auto justify-center">
+                免费注册体验
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </FadeIn>
+
       </div>
     </section>
   )
