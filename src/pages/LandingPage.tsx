@@ -293,32 +293,65 @@ function HeroSection() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Section 2 — Trust Strip (marquee)                                  */
+/*  Section 2 — Trust Strip (store image carousel)                      */
 /* ------------------------------------------------------------------ */
 
-function TrustStrip() {
-  const stores = [
-    '便利店', '小超市', '餐饮店', '药店', '茶饮店', '文具店',
-    '烟酒店', '生鲜店', '烘焙店', '快餐店',
-  ]
+const storeList = [
+  { name: '便利店', image: '/store-convenience.jpg' },
+  { name: '小超市', image: '/store-supermarket.jpg' },
+  { name: '快餐店', image: '/store-fastfood.jpg' },
+  { name: '药店', image: '/store-pharmacy.jpg' },
+  { name: '茶饮店', image: '/store-tea.jpg' },
+  { name: '生鲜店', image: '/hero-shelf.jpg' },
+  { name: '烘焙店', image: '/store-tea.jpg' },
+  { name: '文具店', image: '/store-convenience.jpg' },
+  { name: '烟酒店', image: '/store-supermarket.jpg' },
+  { name: '母婴店', image: '/store-pharmacy.jpg' },
+  { name: '社区零售', image: '/store-supermarket.jpg' },
+  { name: '餐饮店', image: '/store-fastfood.jpg' },
+]
 
-  const doubled = [...stores, ...stores]
+function StoreCard({ name, image }: { name: string; image: string }) {
+  return (
+    <div className="group/card flex-shrink-0 w-[200px] mx-3 select-none">
+      <div className="relative overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.03] backdrop-blur-sm transition-all duration-300 group-hover/card:border-amber-500/60">
+        <div className="h-[150px] overflow-hidden">
+          <img
+            src={image}
+            alt={name}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+            loading="lazy"
+          />
+        </div>
+        <div className="py-2.5 text-center">
+          <span className="text-sm font-medium text-[#5B5E6E] transition-colors duration-300 group-hover/card:text-amber-400 font-display">
+            {name}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function TrustStrip() {
+  const duplicated = [...storeList, ...storeList]
 
   return (
-    <section className="relative py-10 bg-[#0D0D12] border-y border-white/[0.04] overflow-hidden">
-      <div className="relative flex overflow-x-hidden group">
-        <div className="flex animate-marquee whitespace-nowrap group-hover:[animation-play-state:paused]">
-          {doubled.map((s, i) => (
-            <span key={i} className="mx-8 text-lg font-medium text-[#3A3B47] hover:text-[#6B6E7E] transition-colors duration-300 cursor-default font-display">
-              {s}
-            </span>
-          ))}
-        </div>
-        <div className="flex absolute top-0 animate-marquee2 whitespace-nowrap group-hover:[animation-play-state:paused]">
-          {doubled.map((s, i) => (
-            <span key={i} className="mx-8 text-lg font-medium text-[#3A3B47] hover:text-[#6B6E7E] transition-colors duration-300 cursor-default font-display">
-              {s}
-            </span>
+    <section className="relative py-12 bg-[#0D0D12] border-y border-white/[0.04] overflow-hidden">
+      <div className="text-center mb-8">
+        <span className="text-xs uppercase tracking-widest text-[#5B5E6E] font-display">已服务门店类型</span>
+        <p className="mt-2 text-sm text-fog">
+          覆盖便利店、超市、餐饮、药店等12+门店类型
+        </p>
+      </div>
+      <div className="relative group cursor-default">
+        {/* left fade */}
+        <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-[#0D0D12] to-transparent z-10" />
+        {/* right fade */}
+        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-[#0D0D12] to-transparent z-10" />
+        <div className="flex animate-store-scroll group-hover:[animation-play-state:paused]">
+          {duplicated.map((store, i) => (
+            <StoreCard key={i} name={store.name} image={store.image} />
           ))}
         </div>
       </div>

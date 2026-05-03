@@ -39,6 +39,8 @@ import {
   DialogFooter,
 } from '../ui/dialog'
 
+import BrandPanel from './BrandPanel'
+
 export default function RegisterPage() {
   const navigate = useNavigate()
   const { register, isLoading, isLoggedIn, isGuest } = useAuthStore()
@@ -123,49 +125,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen w-full flex flex-col md:flex-row bg-slate-950">
       {/* Left: Branding */}
-      <div className="w-full md:w-1/2 lg:w-1/2 xl:w-[55%] relative flex-col justify-between p-6 md:p-12 overflow-hidden flex">
-        <div
-          className="absolute inset-0 bg-gradient-to-br from-amber-500/20 via-slate-900 to-slate-950"
-          aria-hidden="true"
-        />
-        <div className="absolute inset-0 bg-gradient-to-tr from-slate-950/80 via-transparent to-amber-900/10" aria-hidden="true" />
-
-        <div className="absolute top-20 left-20 w-72 h-72 rounded-full bg-amber-500/5 blur-3xl" aria-hidden="true" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 rounded-full bg-amber-600/5 blur-3xl" aria-hidden="true" />
-
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-6 md:mb-8">
-            <div className="w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center">
-              <Store className="w-5 h-5 text-slate-950" />
-            </div>
-            <span className="text-xl font-bold text-slate-100">AI店铺智能诊断系统</span>
-          </div>
-
-          <h2 className="text-3xl md:text-4xl xl:text-5xl font-bold text-slate-100 leading-tight mb-4 md:mb-6">
-            开启智能经营
-            <br />
-            <span className="text-amber-400">从这里开始</span>
-          </h2>
-          <p className="text-base md:text-lg text-slate-400 max-w-md leading-relaxed">
-            注册即可免费体验 AI 店铺诊断功能，包括选址评估、经营分析、货架优化等专业服务。
-          </p>
-        </div>
-
-        <div className="relative z-10 space-y-3 md:space-y-4 mt-6 md:mt-0">
-          {features.map((f, i) => (
-            <div key={i} className="flex items-center gap-3 text-slate-300">
-              <div className="w-8 h-8 rounded-md bg-amber-500/10 flex items-center justify-center">
-                <f.icon className="w-4 h-4 text-amber-400" />
-              </div>
-              <span className="text-sm">{f.text}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="relative z-10 text-xs text-slate-600 mt-6 md:mt-0">
-          &copy; {new Date().getFullYear()} AI店铺智能诊断系统. 保留所有权利.
-        </div>
-      </div>
+      <BrandPanel mode="register" />
 
       {/* Right: Register Form */}
       <div className="flex-1 flex items-start md:items-center justify-center p-4 sm:p-6 md:p-8 overflow-auto">
