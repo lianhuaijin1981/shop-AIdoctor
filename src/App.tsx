@@ -11,6 +11,8 @@ const CustomerPage = lazy(() => import('./pages/CustomerPage'))
 const ContractPage = lazy(() => import('./pages/ContractPage'))
 const ReportPage = lazy(() => import('./pages/ReportPage'))
 const AssistantPage = lazy(() => import('./pages/AssistantPage'))
+const PricingPage = lazy(() => import('./components/billing/PricingPage'))
+const SubscriptionManager = lazy(() => import('./components/billing/SubscriptionManager'))
 
 function PageLoader() {
   return (
@@ -34,6 +36,8 @@ export default function App() {
           <Route path="/contract" element={<Suspense fallback={<PageLoader />}><ContractPage /></Suspense>} />
           <Route path="/report" element={<Suspense fallback={<PageLoader />}><ReportPage /></Suspense>} />
           <Route path="/assistant" element={<Suspense fallback={<PageLoader />}><AssistantPage /></Suspense>} />
+          <Route path="/pricing" element={<Suspense fallback={<PageLoader />}><PricingPage /></Suspense>} />
+          <Route path="/subscription" element={<Suspense fallback={<PageLoader />}><SubscriptionManager /></Suspense>} />
         </Route>
       </Routes>
     </HashRouter>
