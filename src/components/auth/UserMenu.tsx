@@ -99,21 +99,21 @@ export default function UserMenu() {
 
         <DropdownMenuGroup>
           <DropdownMenuItem
-            onClick={() => navigate('/profile')}
+            onClick={() => navigate('/app/profile')}
             className="text-slate-300 focus:bg-slate-800 focus:text-slate-100 cursor-pointer gap-2"
           >
             <User className="w-4 h-4 text-slate-500" />
             个人中心
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => navigate('/?tab=store')}
+            onClick={() => navigate('/app')}
             className="text-slate-300 focus:bg-slate-800 focus:text-slate-100 cursor-pointer gap-2"
           >
             <Store className="w-4 h-4 text-slate-500" />
             我的店铺
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => navigate('/location')}
+            onClick={() => navigate('/app/location')}
             className="text-slate-300 focus:bg-slate-800 focus:text-slate-100 cursor-pointer gap-2"
           >
             <ArrowRightLeft className="w-4 h-4 text-slate-500" />
@@ -127,7 +127,7 @@ export default function UserMenu() {
             订阅管理
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => navigate('/settings')}
+            onClick={() => navigate('/app/settings')}
             className="text-slate-300 focus:bg-slate-800 focus:text-slate-100 cursor-pointer gap-2"
           >
             <Settings className="w-4 h-4 text-slate-500" />

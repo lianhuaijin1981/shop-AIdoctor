@@ -3,6 +3,7 @@ import { Suspense, lazy } from 'react'
 import AppShell from './layouts/AppShell'
 import LoginPage from './components/auth/LoginPage'
 import RegisterPage from './components/auth/RegisterPage'
+import LandingPage from './pages/LandingPage'
 import { useAuthStore } from './stores/useAuthStore'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
@@ -16,6 +17,8 @@ const ReportPage = lazy(() => import('./pages/ReportPage'))
 const AssistantPage = lazy(() => import('./pages/AssistantPage'))
 const PricingPage = lazy(() => import('./components/billing/PricingPage'))
 const SubscriptionManager = lazy(() => import('./components/billing/SubscriptionManager'))
+const RechargePage = lazy(() => import('./components/billing/RechargePage'))
+const CreditHistory = lazy(() => import('./components/billing/CreditHistory'))
 
 function PageLoader() {
   return (
@@ -36,23 +39,30 @@ export default function App() {
   return (
     <HashRouter>
       <Routes>
+        {/* Marketing landing page (no shell, no auth required) */}
+        <Route path="/" element={<LandingPage />} />
+
         {/* Auth pages (no sidebar layout) */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
-        {/* Main app with sidebar */}
+        {/* Pricing page (no shell, accessible without login) */}
+        <Route path="/pricing" element={<Suspense fallback={<PageLoader />}><PricingPage /></Suspense>} />
+
+        {/* App with sidebar shell — all routes under /app/* */}
         <Route element={<AppShell />}>
-          <Route path="/" element={<Suspense fallback={<PageLoader />}><AuthGuard><Dashboard /></AuthGuard></Suspense>} />
-          <Route path="/location" element={<Suspense fallback={<PageLoader />}><AuthGuard><LocationPage /></AuthGuard></Suspense>} />
-          <Route path="/health" element={<Suspense fallback={<PageLoader />}><AuthGuard><HealthPage /></AuthGuard></Suspense>} />
-          <Route path="/shelf" element={<Suspense fallback={<PageLoader />}><AuthGuard><ShelfPage /></AuthGuard></Suspense>} />
-          <Route path="/product" element={<Suspense fallback={<PageLoader />}><AuthGuard><ProductPage /></AuthGuard></Suspense>} />
-          <Route path="/customer" element={<Suspense fallback={<PageLoader />}><AuthGuard><CustomerPage /></AuthGuard></Suspense>} />
-          <Route path="/contract" element={<Suspense fallback={<PageLoader />}><AuthGuard><ContractPage /></AuthGuard></Suspense>} />
-          <Route path="/report" element={<Suspense fallback={<PageLoader />}><AuthGuard><ReportPage /></AuthGuard></Suspense>} />
-          <Route path="/assistant" element={<Suspense fallback={<PageLoader />}><AuthGuard><AssistantPage /></AuthGuard></Suspense>} />
-          <Route path="/pricing" element={<Suspense fallback={<PageLoader />}><AuthGuard><PricingPage /></AuthGuard></Suspense>} />
+          <Route path="/app" element={<Suspense fallback={<PageLoader />}><AuthGuard><Dashboard /></AuthGuard></Suspense>} />
+          <Route path="/app/location" element={<Suspense fallback={<PageLoader />}><AuthGuard><LocationPage /></AuthGuard></Suspense>} />
+          <Route path="/app/health" element={<Suspense fallback={<PageLoader />}><AuthGuard><HealthPage /></AuthGuard></Suspense>} />
+          <Route path="/app/shelf" element={<Suspense fallback={<PageLoader />}><AuthGuard><ShelfPage /></AuthGuard></Suspense>} />
+          <Route path="/app/product" element={<Suspense fallback={<PageLoader />}><AuthGuard><ProductPage /></AuthGuard></Suspense>} />
+          <Route path="/app/customer" element={<Suspense fallback={<PageLoader />}><AuthGuard><CustomerPage /></AuthGuard></Suspense>} />
+          <Route path="/app/contract" element={<Suspense fallback={<PageLoader />}><AuthGuard><ContractPage /></AuthGuard></Suspense>} />
+          <Route path="/app/report" element={<Suspense fallback={<PageLoader />}><AuthGuard><ReportPage /></AuthGuard></Suspense>} />
+          <Route path="/app/assistant" element={<Suspense fallback={<PageLoader />}><AuthGuard><AssistantPage /></AuthGuard></Suspense>} />
           <Route path="/subscription" element={<Suspense fallback={<PageLoader />}><AuthGuard><SubscriptionManager /></AuthGuard></Suspense>} />
+          <Route path="/recharge" element={<Suspense fallback={<PageLoader />}><AuthGuard><RechargePage /></AuthGuard></Suspense>} />
+          <Route path="/credit-history" element={<Suspense fallback={<PageLoader />}><AuthGuard><CreditHistory /></AuthGuard></Suspense>} />
         </Route>
       </Routes>
     </HashRouter>

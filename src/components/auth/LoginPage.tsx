@@ -13,6 +13,11 @@ import {
   UserPlus,
   Zap,
   AlertCircle,
+  Gift,
+  MessageCircle,
+  MessageSquare,
+  Smartphone,
+  ExternalLink,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card'
 import { Input } from '../ui/input'
@@ -22,6 +27,14 @@ import { Label } from '../ui/label'
 import { Separator } from '../ui/separator'
 import { useAuthStore } from '../../stores/useAuthStore'
 import { cn } from '../../lib/utils'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '../ui/dialog'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -34,12 +47,30 @@ export default function LoginPage() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loginError, setLoginError] = useState('')
 
+  // Social login dialog state
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [dialogType, setDialogType] = useState<'wechat' | 'qq' | ''>('')
+
+  // Phone login state
+  const [showPhoneLogin, setShowPhoneLogin] = useState(false)
+  const [phone, setPhone] = useState('')
+  const [code, setCode] = useState('')
+  const [countdown, setCountdown] = useState(0)
+
   // If already logged in or guest, go to dashboard
   useEffect(() => {
     if (isLoggedIn || isGuest) {
-      navigate('/', { replace: true })
+      navigate('/app', { replace: true })
     }
   }, [isLoggedIn, isGuest, navigate])
+
+  // Countdown timer for phone verification
+  useEffect(() => {
+    if (countdown > 0) {
+      const timer = setTimeout(() => setCountdown(countdown - 1), 1000)
+      return () => clearTimeout(timer)
+    }
+  }, [countdown])
 
   const validate = (): boolean => {
     const errs: Record<string, string> = {}
@@ -68,7 +99,7 @@ export default function LoginPage() {
       } else {
         localStorage.removeItem('login-remember')
       }
-      navigate('/', { replace: true })
+      navigate('/app', { replace: true })
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : '登录失败，请重试'
       setLoginError(message)
@@ -77,7 +108,17 @@ export default function LoginPage() {
 
   const handleGuest = () => {
     enableGuest()
-    navigate('/', { replace: true })
+    navigate('/app', { replace: true })
+  }
+
+  const openSocialDialog = (type: 'wechat' | 'qq') => {
+    setDialogType(type)
+    setDialogOpen(true)
+  }
+
+  const handleSendCode = () => {
+    if (!phone.trim()) return
+    setCountdown(60)
   }
 
   // Pre-fill remembered email
@@ -97,9 +138,9 @@ export default function LoginPage() {
   ]
 
   return (
-    <div className="min-h-screen w-full flex bg-slate-950">
-      {/* Left: Branding */}
-      <div className="hidden lg:flex lg:w-1/2 xl:w-[55%] relative flex-col justify-between p-12 overflow-hidden">
+    <div className="min-h-screen w-full flex flex-col md:flex-row bg-slate-950">
+      {/* Left: Branding — stacked on mobile, side-by-side on desktop */}
+      <div className="w-full md:w-1/2 lg:w-1/2 xl:w-[55%] relative flex-col justify-between p-6 md:p-12 overflow-hidden flex">
         <div
           className="absolute inset-0 bg-gradient-to-br from-amber-500/20 via-slate-900 to-slate-950"
           aria-hidden="true"
@@ -111,24 +152,24 @@ export default function LoginPage() {
         <div className="absolute bottom-20 right-10 w-96 h-96 rounded-full bg-amber-600/5 blur-3xl" aria-hidden="true" />
 
         <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-8">
+          <div className="flex items-center gap-3 mb-6 md:mb-8">
             <div className="w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center">
               <Store className="w-5 h-5 text-slate-950" />
             </div>
             <span className="text-xl font-bold text-slate-100">AI店铺智能诊断系统</span>
           </div>
 
-          <h2 className="text-4xl xl:text-5xl font-bold text-slate-100 leading-tight mb-6">
+          <h2 className="text-3xl md:text-4xl xl:text-5xl font-bold text-slate-100 leading-tight mb-4 md:mb-6">
             数据驱动决策
             <br />
             <span className="text-amber-400">让店铺更智能</span>
           </h2>
-          <p className="text-lg text-slate-400 max-w-md leading-relaxed">
+          <p className="text-base md:text-lg text-slate-400 max-w-md leading-relaxed">
             融合 AI 大模型与行业大数据，为零售店主提供选址、经营诊断、货架优化等一站式智能分析服务。
           </p>
         </div>
 
-        <div className="relative z-10 space-y-4">
+        <div className="relative z-10 space-y-3 md:space-y-4 mt-6 md:mt-0">
           {features.map((f, i) => (
             <div key={i} className="flex items-center gap-3 text-slate-300">
               <div className="w-8 h-8 rounded-md bg-amber-500/10 flex items-center justify-center">
@@ -139,16 +180,16 @@ export default function LoginPage() {
           ))}
         </div>
 
-        <div className="relative z-10 text-xs text-slate-600">
+        <div className="relative z-10 text-xs text-slate-600 mt-6 md:mt-0">
           &copy; {new Date().getFullYear()} AI店铺智能诊断系统. 保留所有权利.
         </div>
       </div>
 
       {/* Right: Login Form */}
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
+      <div className="flex-1 flex items-start md:items-center justify-center p-4 sm:p-6 md:p-8 overflow-auto">
         <div className="w-full max-w-md">
-          {/* Mobile logo */}
-          <div className="flex lg:hidden items-center gap-3 mb-8 justify-center">
+          {/* Mobile logo — shown only on very small screens when brand section is visible */}
+          <div className="flex md:hidden items-center gap-3 mb-6 justify-center">
             <div className="w-9 h-9 rounded-lg bg-amber-500 flex items-center justify-center">
               <Store className="w-4 h-4 text-slate-950" />
             </div>
@@ -169,6 +210,92 @@ export default function LoginPage() {
                   {loginError}
                 </div>
               )}
+
+              {/* Social login buttons */}
+              <div className="space-y-3">
+                <p className="text-sm text-slate-400 text-center">快捷登录</p>
+                <div className="flex items-center justify-center gap-4">
+                  <button
+                    onClick={() => openSocialDialog('wechat')}
+                    className="flex flex-col items-center gap-1.5 group"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-[#07C160] flex items-center justify-center shadow-lg shadow-[#07C160]/20 transition-transform group-active:scale-95">
+                      <MessageCircle className="w-6 h-6 text-white" />
+                    </div>
+                    <span className="text-xs text-slate-400">微信</span>
+                  </button>
+                  <button
+                    onClick={() => openSocialDialog('qq')}
+                    className="flex flex-col items-center gap-1.5 group"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-[#12B7F5] flex items-center justify-center shadow-lg shadow-[#12B7F5]/20 transition-transform group-active:scale-95">
+                      <MessageSquare className="w-6 h-6 text-white" />
+                    </div>
+                    <span className="text-xs text-slate-400">QQ</span>
+                  </button>
+                  <button
+                    onClick={() => setShowPhoneLogin(!showPhoneLogin)}
+                    className="flex flex-col items-center gap-1.5 group"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/20 transition-transform group-active:scale-95">
+                      <Smartphone className="w-6 h-6 text-slate-950" />
+                    </div>
+                    <span className="text-xs text-slate-400">手机</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Phone login form */}
+              {showPhoneLogin && (
+                <div className="space-y-3 rounded-lg bg-slate-800/50 p-3 border border-slate-800">
+                  <div className="flex gap-2">
+                    <Input
+                      type="tel"
+                      placeholder="请输入手机号"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="flex-1 bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-600 focus-visible:border-amber-500 focus-visible:ring-amber-500/20"
+                    />
+                    <Button
+                      type="button"
+                      disabled={countdown > 0}
+                      onClick={handleSendCode}
+                      className="shrink-0 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 h-10"
+                    >
+                      {countdown > 0 ? `${countdown}秒后重试` : '获取验证码'}
+                    </Button>
+                  </div>
+                  <Input
+                    type="text"
+                    placeholder="请输入验证码"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    className="bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-600 focus-visible:border-amber-500 focus-visible:ring-amber-500/20"
+                  />
+                  <p className="text-xs text-slate-500">
+                    短信验证码服务需要接入阿里云/腾讯云短信平台
+                  </p>
+                </div>
+              )}
+
+              {/* Gift Banner */}
+              <div className="flex items-center gap-2 rounded-md bg-amber-500/10 border border-amber-500/20 px-3 py-2.5">
+                <div className="w-7 h-7 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
+                  <Gift className="w-4 h-4 text-amber-400" />
+                </div>
+                <p className="text-sm text-amber-300">
+                  登录即享AI诊断服务，新用户注册送100积分
+                </p>
+              </div>
+
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <Separator className="w-full bg-slate-800" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-slate-900 px-2 text-slate-500">或</span>
+                </div>
+              </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
@@ -295,6 +422,71 @@ export default function LoginPage() {
           </Card>
         </div>
       </div>
+
+      {/* Social Login Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-slate-100 flex items-center gap-2">
+              {dialogType === 'wechat' ? (
+                <>
+                  <MessageCircle className="w-5 h-5 text-[#07C160]" />
+                  微信登录
+                </>
+              ) : dialogType === 'qq' ? (
+                <>
+                  <MessageSquare className="w-5 h-5 text-[#12B7F5]" />
+                  QQ登录
+                </>
+              ) : null}
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              {dialogType === 'wechat'
+                ? '微信登录需要接入微信开放平台'
+                : dialogType === 'qq'
+                ? 'QQ登录需要接入QQ互联开放平台'
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm text-slate-300">
+            {dialogType === 'wechat' ? (
+              <>
+                <p>1. 申请微信开放平台 AppID</p>
+                <p>2. 搭建 OAuth 回调服务器</p>
+                <p>3. 配置授权回调域名</p>
+              </>
+            ) : dialogType === 'qq' ? (
+              <>
+                <p>1. 申请 QQ 互联开放平台 AppID</p>
+                <p>2. 配置网站回调地址</p>
+                <p>3. 接入 QQ 登录 SDK</p>
+              </>
+            ) : null}
+            <p className="text-slate-500 text-xs">
+              当前为前端演示版本，实际部署后可启用。
+            </p>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDialogOpen(false)}
+              className="border-slate-700 text-slate-300 hover:bg-slate-800"
+            >
+              关闭
+            </Button>
+            <Button
+              onClick={() => {
+                const url = dialogType === 'wechat' ? 'https://open.weixin.qq.com/' : 'https://connect.qq.com/'
+                window.open(url, '_blank')
+              }}
+              className="bg-amber-500 hover:bg-amber-600 text-slate-950"
+            >
+              <ExternalLink className="w-4 h-4 mr-1" />
+              前往开放平台
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

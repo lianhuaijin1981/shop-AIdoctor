@@ -103,7 +103,7 @@ export default function PricingPage() {
   const handleUpgrade = (tier: 'free' | 'pro' | 'enterprise') => {
     upgrade(tier)
     if (tier !== 'free') {
-      navigate('/')
+      navigate('/app')
     }
   }
 

@@ -77,7 +77,7 @@ export default function Dashboard() {
           <p className="text-sm text-slate-500 mt-0.5">{formatDate(new Date())} · 今日有 {pendingIssues} 项待处理</p>
         </div>
         <button
-          onClick={() => navigate('/report')}
+          onClick={() => navigate('/app/report')}
           className="flex items-center gap-2 px-4 py-2 rounded-md bg-amber-500 text-slate-950 text-sm font-medium hover:bg-amber-400 transition-colors"
         >
           <BarChart3 className="w-4 h-4" />

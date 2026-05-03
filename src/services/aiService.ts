@@ -31,6 +31,7 @@ import {
 import { getAdapter } from './modelAdapters'
 import { SYSTEM_PROMPTS } from './modelAdapters/base'
 import { useModelStore } from '../stores/useModelStore'
+import { useCreditStore } from '../stores/useCreditStore'
 
 function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -120,6 +121,18 @@ async function callAI<T>(
   }
 }
 
+// Credit check helper
+function checkAndSpendCredits(module: string, cost: number): void {
+  const creditStore = useCreditStore.getState()
+  const check = creditStore.check(cost)
+  if (!check.enough) {
+    throw new Error(
+      `积分不足，本次分析需要${cost}积分，您当前余额${check.remaining}积分。请前往充值。`
+    )
+  }
+  creditStore.spend(cost, module, module)
+}
+
 // ============================================
 // AI Service API
 // ============================================
@@ -145,36 +158,43 @@ export const aiService = {
 
   /** Analyze location/site selection */
   async analyzeLocation(input: LocationInput, images?: File[]): Promise<LocationResult> {
+    checkAndSpendCredits('选址评估', 10)
     return callAI('location', input, mockLocationResult, images)
   },
 
   /** Diagnose business health */
   async diagnoseHealth(input: HealthInput, images?: File[]): Promise<HealthResult> {
+    checkAndSpendCredits('经营诊断', 10)
     return callAI('health', input, mockHealthResult, images)
   },
 
   /** Analyze shelf display */
   async analyzeShelf(input: ShelfInput, images?: File[]): Promise<ShelfResult> {
+    checkAndSpendCredits('货架陈列', 10)
     return callAI('shelf', input, mockShelfResult, images)
   },
 
   /** Optimize product selection */
   async analyzeProduct(input: ProductInput, images?: File[]): Promise<ProductResult> {
+    checkAndSpendCredits('选品优化', 10)
     return callAI('product', input, mockProductResult, images)
   },
 
   /** Analyze customer behavior */
   async analyzeCustomer(input: CustomerInput, images?: File[]): Promise<CustomerResult> {
+    checkAndSpendCredits('客群分析', 10)
     return callAI('customer', input, mockCustomerResult, images)
   },
 
   /** Review contract/lease */
   async analyzeContract(input: ContractInput, images?: File[]): Promise<ContractResult> {
+    checkAndSpendCredits('合同审核', 10)
     return callAI('contract', input, mockContractResult, images)
   },
 
   /** Generate comprehensive report */
   async generateReport(input: ReportInput, images?: File[]): Promise<ReportResult> {
+    checkAndSpendCredits('诊断报告', 20)
     return callAI('report', input, mockReportResult, images)
   },
 

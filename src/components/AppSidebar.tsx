@@ -3,7 +3,7 @@ import { NavLink } from 'react-router'
 import {
   LayoutDashboard, MapPin, Activity, Layers, PackageSearch,
   Users, FileText, ClipboardList, Bot, Settings, Cpu,
-  ChevronLeft, ChevronRight,
+  ChevronLeft, ChevronRight, Coins, ScrollText,
 } from 'lucide-react'
 import { useAppStore } from '../stores/useAppStore'
 import { useModelStore } from '../stores/useModelStore'
@@ -11,15 +11,15 @@ import { MODEL_INFOS } from '../services/modelAdapters'
 import { cn } from '../lib/utils'
 
 const navItems = [
-  { to: '/', icon: LayoutDashboard, label: '工作台' },
-  { to: '/location', icon: MapPin, label: '选址评估' },
-  { to: '/health', icon: Activity, label: '经营诊断' },
-  { to: '/shelf', icon: Layers, label: '货架陈列' },
-  { to: '/product', icon: PackageSearch, label: '选品优化' },
-  { to: '/customer', icon: Users, label: '客群分析' },
-  { to: '/contract', icon: FileText, label: '合同审核' },
-  { to: '/report', icon: ClipboardList, label: '诊断报告' },
-  { to: '/assistant', icon: Bot, label: 'AI助手' },
+  { to: '/app', icon: LayoutDashboard, label: '工作台' },
+  { to: '/app/location', icon: MapPin, label: '选址评估' },
+  { to: '/app/health', icon: Activity, label: '经营诊断' },
+  { to: '/app/shelf', icon: Layers, label: '货架陈列' },
+  { to: '/app/product', icon: PackageSearch, label: '选品优化' },
+  { to: '/app/customer', icon: Users, label: '客群分析' },
+  { to: '/app/contract', icon: FileText, label: '合同审核' },
+  { to: '/app/report', icon: ClipboardList, label: '诊断报告' },
+  { to: '/app/assistant', icon: Bot, label: 'AI助手' },
 ]
 
 export default function AppSidebar() {
@@ -96,6 +96,34 @@ export default function AppSidebar() {
           {!collapsed && <span className="truncate">{modelName}</span>}
         </button>
 
+        <NavLink
+          to="/recharge"
+          className={({ isActive }) =>
+            cn(
+              'flex items-center gap-3 px-2.5 py-2 rounded-md text-sm transition-colors',
+              isActive
+                ? 'bg-amber-500/10 text-amber-400 font-medium'
+                : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+            )
+          }
+        >
+          <Coins className="w-[18px] h-[18px] shrink-0" />
+          {!collapsed && <span className="truncate">积分充值</span>}
+        </NavLink>
+        <NavLink
+          to="/credit-history"
+          className={({ isActive }) =>
+            cn(
+              'flex items-center gap-3 px-2.5 py-2 rounded-md text-sm transition-colors',
+              isActive
+                ? 'bg-amber-500/10 text-amber-400 font-medium'
+                : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+            )
+          }
+        >
+          <ScrollText className="w-[18px] h-[18px] shrink-0" />
+          {!collapsed && <span className="truncate">积分流水</span>}
+        </NavLink>
         <button
           onClick={() => setShowSettings(!showSettings)}
           className="flex items-center gap-3 px-2.5 py-2 rounded-md text-sm text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 transition-colors w-full"

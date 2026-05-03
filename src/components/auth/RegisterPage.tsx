@@ -15,6 +15,12 @@ import {
   UserCheck,
   AlertCircle,
   ArrowLeft,
+  MessageCircle,
+  MessageSquare,
+  Smartphone,
+  ExternalLink,
+  Gift,
+  Users,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card'
 import { Input } from '../ui/input'
@@ -24,6 +30,14 @@ import { Label } from '../ui/label'
 import { Separator } from '../ui/separator'
 import { useAuthStore } from '../../stores/useAuthStore'
 import { cn } from '../../lib/utils'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '../ui/dialog'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
@@ -40,10 +54,14 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [registerError, setRegisterError] = useState('')
 
+  // Social login dialog state
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [dialogType, setDialogType] = useState<'wechat' | 'qq' | ''>('')
+
   // If already logged in or guest, go to dashboard
   useEffect(() => {
     if (isLoggedIn || isGuest) {
-      navigate('/', { replace: true })
+      navigate('/app', { replace: true })
     }
   }, [isLoggedIn, isGuest, navigate])
 
@@ -83,11 +101,16 @@ export default function RegisterPage() {
     if (!validate()) return
     try {
       await register(name, email, password, phone || undefined)
-      navigate('/', { replace: true })
+      navigate('/app', { replace: true })
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : '注册失败，请重试'
       setRegisterError(message)
     }
+  }
+
+  const openSocialDialog = (type: 'wechat' | 'qq') => {
+    setDialogType(type)
+    setDialogOpen(true)
   }
 
   const features = [
@@ -98,9 +121,9 @@ export default function RegisterPage() {
   ]
 
   return (
-    <div className="min-h-screen w-full flex bg-slate-950">
+    <div className="min-h-screen w-full flex flex-col md:flex-row bg-slate-950">
       {/* Left: Branding */}
-      <div className="hidden lg:flex lg:w-1/2 xl:w-[55%] relative flex-col justify-between p-12 overflow-hidden">
+      <div className="w-full md:w-1/2 lg:w-1/2 xl:w-[55%] relative flex-col justify-between p-6 md:p-12 overflow-hidden flex">
         <div
           className="absolute inset-0 bg-gradient-to-br from-amber-500/20 via-slate-900 to-slate-950"
           aria-hidden="true"
@@ -111,24 +134,24 @@ export default function RegisterPage() {
         <div className="absolute bottom-20 right-10 w-96 h-96 rounded-full bg-amber-600/5 blur-3xl" aria-hidden="true" />
 
         <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-8">
+          <div className="flex items-center gap-3 mb-6 md:mb-8">
             <div className="w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center">
               <Store className="w-5 h-5 text-slate-950" />
             </div>
             <span className="text-xl font-bold text-slate-100">AI店铺智能诊断系统</span>
           </div>
 
-          <h2 className="text-4xl xl:text-5xl font-bold text-slate-100 leading-tight mb-6">
+          <h2 className="text-3xl md:text-4xl xl:text-5xl font-bold text-slate-100 leading-tight mb-4 md:mb-6">
             开启智能经营
             <br />
             <span className="text-amber-400">从这里开始</span>
           </h2>
-          <p className="text-lg text-slate-400 max-w-md leading-relaxed">
+          <p className="text-base md:text-lg text-slate-400 max-w-md leading-relaxed">
             注册即可免费体验 AI 店铺诊断功能，包括选址评估、经营分析、货架优化等专业服务。
           </p>
         </div>
 
-        <div className="relative z-10 space-y-4">
+        <div className="relative z-10 space-y-3 md:space-y-4 mt-6 md:mt-0">
           {features.map((f, i) => (
             <div key={i} className="flex items-center gap-3 text-slate-300">
               <div className="w-8 h-8 rounded-md bg-amber-500/10 flex items-center justify-center">
@@ -139,16 +162,16 @@ export default function RegisterPage() {
           ))}
         </div>
 
-        <div className="relative z-10 text-xs text-slate-600">
+        <div className="relative z-10 text-xs text-slate-600 mt-6 md:mt-0">
           &copy; {new Date().getFullYear()} AI店铺智能诊断系统. 保留所有权利.
         </div>
       </div>
 
       {/* Right: Register Form */}
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-8 overflow-auto">
-        <div className="w-full max-w-md py-4">
+      <div className="flex-1 flex items-start md:items-center justify-center p-4 sm:p-6 md:p-8 overflow-auto">
+        <div className="w-full max-w-md py-2 md:py-4">
           {/* Mobile logo */}
-          <div className="flex lg:hidden items-center gap-3 mb-6 justify-center">
+          <div className="flex md:hidden items-center gap-3 mb-6 justify-center">
             <div className="w-9 h-9 rounded-lg bg-amber-500 flex items-center justify-center">
               <Store className="w-4 h-4 text-slate-950" />
             </div>
@@ -169,6 +192,49 @@ export default function RegisterPage() {
                   {registerError}
                 </div>
               )}
+
+              {/* Social login buttons */}
+              <div className="space-y-3">
+                <p className="text-sm text-slate-400 text-center">使用以下方式快速注册</p>
+                <div className="flex items-center justify-center gap-4">
+                  <button
+                    onClick={() => openSocialDialog('wechat')}
+                    className="flex flex-col items-center gap-1.5 group"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-[#07C160] flex items-center justify-center shadow-lg shadow-[#07C160]/20 transition-transform group-active:scale-95">
+                      <MessageCircle className="w-6 h-6 text-white" />
+                    </div>
+                    <span className="text-xs text-slate-400">微信</span>
+                  </button>
+                  <button
+                    onClick={() => openSocialDialog('qq')}
+                    className="flex flex-col items-center gap-1.5 group"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-[#12B7F5] flex items-center justify-center shadow-lg shadow-[#12B7F5]/20 transition-transform group-active:scale-95">
+                      <MessageSquare className="w-6 h-6 text-white" />
+                    </div>
+                    <span className="text-xs text-slate-400">QQ</span>
+                  </button>
+                  <button
+                    onClick={() => navigate('/login')}
+                    className="flex flex-col items-center gap-1.5 group"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/20 transition-transform group-active:scale-95">
+                      <Smartphone className="w-6 h-6 text-slate-950" />
+                    </div>
+                    <span className="text-xs text-slate-400">手机</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <Separator className="w-full bg-slate-800" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-slate-900 px-2 text-slate-500">或</span>
+                </div>
+              </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
@@ -355,6 +421,18 @@ export default function RegisterPage() {
 
               <Separator className="bg-slate-800" />
 
+              {/* Referral & bonus banner */}
+              <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 space-y-2">
+                <div className="flex items-center gap-2 text-sm text-amber-400">
+                  <Gift className="w-4 h-4" />
+                  <span className="font-medium">注册即送 100 积分</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-slate-400">
+                  <Users className="w-3.5 h-3.5" />
+                  <span>邀请好友注册，各得 20 积分</span>
+                </div>
+              </div>
+
               <p className="text-center text-sm text-slate-500">
                 已有账号？
                 <Link
@@ -369,6 +447,71 @@ export default function RegisterPage() {
           </Card>
         </div>
       </div>
+
+      {/* Social Login Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-slate-100 flex items-center gap-2">
+              {dialogType === 'wechat' ? (
+                <>
+                  <MessageCircle className="w-5 h-5 text-[#07C160]" />
+                  微信登录
+                </>
+              ) : dialogType === 'qq' ? (
+                <>
+                  <MessageSquare className="w-5 h-5 text-[#12B7F5]" />
+                  QQ登录
+                </>
+              ) : null}
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              {dialogType === 'wechat'
+                ? '微信登录需要接入微信开放平台'
+                : dialogType === 'qq'
+                ? 'QQ登录需要接入QQ互联开放平台'
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm text-slate-300">
+            {dialogType === 'wechat' ? (
+              <>
+                <p>1. 申请微信开放平台 AppID</p>
+                <p>2. 搭建 OAuth 回调服务器</p>
+                <p>3. 配置授权回调域名</p>
+              </>
+            ) : dialogType === 'qq' ? (
+              <>
+                <p>1. 申请 QQ 互联开放平台 AppID</p>
+                <p>2. 配置网站回调地址</p>
+                <p>3. 接入 QQ 登录 SDK</p>
+              </>
+            ) : null}
+            <p className="text-slate-500 text-xs">
+              当前为前端演示版本，实际部署后可启用。
+            </p>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDialogOpen(false)}
+              className="border-slate-700 text-slate-300 hover:bg-slate-800"
+            >
+              关闭
+            </Button>
+            <Button
+              onClick={() => {
+                const url = dialogType === 'wechat' ? 'https://open.weixin.qq.com/' : 'https://connect.qq.com/'
+                window.open(url, '_blank')
+              }}
+              className="bg-amber-500 hover:bg-amber-600 text-slate-950"
+            >
+              <ExternalLink className="w-4 h-4 mr-1" />
+              前往开放平台
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

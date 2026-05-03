@@ -87,6 +87,14 @@ module.exports = {
           "0%": { opacity: "0", transform: "translateY(10px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        marquee: {
+          "0%": { transform: "translateX(0%)" },
+          "100%": { transform: "translateX(-100%)" },
+        },
+        marquee2: {
+          "0%": { transform: "translateX(100%)" },
+          "100%": { transform: "translateX(0%)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -95,6 +103,8 @@ module.exports = {
         "pulse-ring": "pulse-ring 1.5s ease-out infinite",
         "wave": "wave 1s ease-in-out infinite",
         "count-up": "count-up 0.5s ease-out forwards",
+        marquee: "marquee 30s linear infinite",
+        marquee2: "marquee2 30s linear infinite",
       },
     },
   },

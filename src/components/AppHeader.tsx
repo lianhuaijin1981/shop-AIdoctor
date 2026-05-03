@@ -4,18 +4,19 @@ import { Search, Bell, Menu, X } from 'lucide-react'
 import { useAppStore } from '../stores/useAppStore'
 import { cn } from '../lib/utils'
 import ModelConfig from './ModelConfig'
+import CreditBadge from './CreditBadge'
 import UserMenu from './auth/UserMenu'
 
 const breadcrumbMap: Record<string, string> = {
-  '/': '工作台',
-  '/location': '选址评估',
-  '/health': '经营诊断',
-  '/shelf': '货架陈列',
-  '/product': '选品优化',
-  '/customer': '客群分析',
-  '/contract': '合同审核',
-  '/report': '诊断报告',
-  '/assistant': 'AI助手',
+  '/app': '工作台',
+  '/app/location': '选址评估',
+  '/app/health': '经营诊断',
+  '/app/shelf': '货架陈列',
+  '/app/product': '选品优化',
+  '/app/customer': '客群分析',
+  '/app/contract': '合同审核',
+  '/app/report': '诊断报告',
+  '/app/assistant': 'AI助手',
 }
 
 export default function AppHeader() {
@@ -103,6 +104,8 @@ export default function AppHeader() {
         <div className="relative">
           <ModelConfig />
         </div>
+
+        <CreditBadge />
 
         <UserMenu />
       </div>
