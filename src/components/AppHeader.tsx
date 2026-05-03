@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router'
-import { Search, Bell, Menu, ChevronDown, X } from 'lucide-react'
+import { Search, Bell, Menu, X } from 'lucide-react'
 import { useAppStore } from '../stores/useAppStore'
 import { cn } from '../lib/utils'
 import ModelConfig from './ModelConfig'
+import UserMenu from './auth/UserMenu'
 
 const breadcrumbMap: Record<string, string> = {
   '/': '工作台',
@@ -103,13 +104,7 @@ export default function AppHeader() {
           <ModelConfig />
         </div>
 
-        <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
-          <div className="w-7 h-7 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 text-xs font-medium">
-            店
-          </div>
-          <span className="text-sm text-slate-300 hidden md:block">店主</span>
-          <ChevronDown className="w-3 h-3 text-slate-500 hidden md:block" />
-        </div>
+        <UserMenu />
       </div>
     </header>
   )

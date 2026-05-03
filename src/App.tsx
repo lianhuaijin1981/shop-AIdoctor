@@ -1,6 +1,9 @@
-import { HashRouter, Routes, Route } from 'react-router'
+import { HashRouter, Routes, Route, Navigate } from 'react-router'
 import { Suspense, lazy } from 'react'
 import AppShell from './layouts/AppShell'
+import LoginPage from './components/auth/LoginPage'
+import RegisterPage from './components/auth/RegisterPage'
+import { useAuthStore } from './stores/useAuthStore'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const LocationPage = lazy(() => import('./pages/LocationPage'))
@@ -20,20 +23,31 @@ function PageLoader() {
   )
 }
 
+function AuthGuard({ children }: { children: React.ReactNode }) {
+  const { isLoggedIn, isGuest } = useAuthStore()
+  const hasAccess = isLoggedIn || isGuest
+  if (!hasAccess) return <Navigate to="/login" replace />
+  return <>{children}</>
+}
+
 export default function App() {
   return (
     <HashRouter>
       <Routes>
         <Route element={<AppShell />}>
-          <Route path="/" element={<Suspense fallback={<PageLoader />}><Dashboard /></Suspense>} />
-          <Route path="/location" element={<Suspense fallback={<PageLoader />}><LocationPage /></Suspense>} />
-          <Route path="/health" element={<Suspense fallback={<PageLoader />}><HealthPage /></Suspense>} />
-          <Route path="/shelf" element={<Suspense fallback={<PageLoader />}><ShelfPage /></Suspense>} />
-          <Route path="/product" element={<Suspense fallback={<PageLoader />}><ProductPage /></Suspense>} />
-          <Route path="/customer" element={<Suspense fallback={<PageLoader />}><CustomerPage /></Suspense>} />
-          <Route path="/contract" element={<Suspense fallback={<PageLoader />}><ContractPage /></Suspense>} />
-          <Route path="/report" element={<Suspense fallback={<PageLoader />}><ReportPage /></Suspense>} />
-          <Route path="/assistant" element={<Suspense fallback={<PageLoader />}><AssistantPage /></Suspense>} />
+          {/* Auth pages (no sidebar) */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          {/* Protected routes */}
+          <Route path="/" element={<Suspense fallback={<PageLoader />}><AuthGuard><Dashboard /></AuthGuard></Suspense>} />
+          <Route path="/location" element={<Suspense fallback={<PageLoader />}><AuthGuard><LocationPage /></AuthGuard></Suspense>} />
+          <Route path="/health" element={<Suspense fallback={<PageLoader />}><AuthGuard><HealthPage /></AuthGuard></Suspense>} />
+          <Route path="/shelf" element={<Suspense fallback={<PageLoader />}><AuthGuard><ShelfPage /></AuthGuard></Suspense>} />
+          <Route path="/product" element={<Suspense fallback={<PageLoader />}><AuthGuard><ProductPage /></AuthGuard></Suspense>} />
+          <Route path="/customer" element={<Suspense fallback={<PageLoader />}><AuthGuard><CustomerPage /></AuthGuard></Suspense>} />
+          <Route path="/contract" element={<Suspense fallback={<PageLoader />}><AuthGuard><ContractPage /></AuthGuard></Suspense>} />
+          <Route path="/report" element={<Suspense fallback={<PageLoader />}><AuthGuard><ReportPage /></AuthGuard></Suspense>} />
+          <Route path="/assistant" element={<Suspense fallback={<PageLoader />}><AuthGuard><AssistantPage /></AuthGuard></Suspense>} />
         </Route>
       </Routes>
     </HashRouter>

@@ -1,0 +1,374 @@
+import { useState, useEffect } from 'react'
+import { Link, useNavigate } from 'react-router'
+import {
+  Store,
+  Sparkles,
+  TrendingUp,
+  Shield,
+  Zap,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  User,
+  Phone,
+  UserCheck,
+  AlertCircle,
+  ArrowLeft,
+} from 'lucide-react'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card'
+import { Input } from '../ui/input'
+import { Button } from '../ui/button'
+import { Checkbox } from '../ui/checkbox'
+import { Label } from '../ui/label'
+import { Separator } from '../ui/separator'
+import { useAuthStore } from '../../stores/useAuthStore'
+import { cn } from '../../lib/utils'
+
+export default function RegisterPage() {
+  const navigate = useNavigate()
+  const { register, isLoading, isLoggedIn, isGuest } = useAuthStore()
+
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [phone, setPhone] = useState('')
+  const [agreed, setAgreed] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [registerError, setRegisterError] = useState('')
+
+  // If already logged in or guest, go to dashboard
+  useEffect(() => {
+    if (isLoggedIn || isGuest) {
+      navigate('/', { replace: true })
+    }
+  }, [isLoggedIn, isGuest, navigate])
+
+  const validate = (): boolean => {
+    const errs: Record<string, string> = {}
+    if (!name.trim()) {
+      errs.name = '请输入姓名'
+    }
+    if (!email.trim()) {
+      errs.email = '请输入邮箱地址'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errs.email = '邮箱格式不正确'
+    }
+    if (!password) {
+      errs.password = '请输入密码'
+    } else if (password.length < 6) {
+      errs.password = '密码至少6位字符'
+    }
+    if (!confirmPassword) {
+      errs.confirmPassword = '请确认密码'
+    } else if (confirmPassword !== password) {
+      errs.confirmPassword = '两次输入的密码不一致'
+    }
+    if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+      errs.phone = '手机号格式不正确'
+    }
+    if (!agreed) {
+      errs.agreed = '请同意用户协议和隐私政策'
+    }
+    setErrors(errs)
+    return Object.keys(errs).length === 0
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setRegisterError('')
+    if (!validate()) return
+    try {
+      await register(name, email, password, phone || undefined)
+      navigate('/', { replace: true })
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : '注册失败，请重试'
+      setRegisterError(message)
+    }
+  }
+
+  const features = [
+    { icon: Sparkles, text: 'AI 驱动的智能选址评估' },
+    { icon: TrendingUp, text: '全方位经营健康诊断' },
+    { icon: Shield, text: '合同风险自动识别' },
+    { icon: Zap, text: '货架陈列优化建议' },
+  ]
+
+  return (
+    <div className="min-h-screen w-full flex bg-slate-950">
+      {/* Left: Branding */}
+      <div className="hidden lg:flex lg:w-1/2 xl:w-[55%] relative flex-col justify-between p-12 overflow-hidden">
+        <div
+          className="absolute inset-0 bg-gradient-to-br from-amber-500/20 via-slate-900 to-slate-950"
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 bg-gradient-to-tr from-slate-950/80 via-transparent to-amber-900/10" aria-hidden="true" />
+
+        <div className="absolute top-20 left-20 w-72 h-72 rounded-full bg-amber-500/5 blur-3xl" aria-hidden="true" />
+        <div className="absolute bottom-20 right-10 w-96 h-96 rounded-full bg-amber-600/5 blur-3xl" aria-hidden="true" />
+
+        <div className="relative z-10">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center">
+              <Store className="w-5 h-5 text-slate-950" />
+            </div>
+            <span className="text-xl font-bold text-slate-100">AI店铺智能诊断系统</span>
+          </div>
+
+          <h2 className="text-4xl xl:text-5xl font-bold text-slate-100 leading-tight mb-6">
+            开启智能经营
+            <br />
+            <span className="text-amber-400">从这里开始</span>
+          </h2>
+          <p className="text-lg text-slate-400 max-w-md leading-relaxed">
+            注册即可免费体验 AI 店铺诊断功能，包括选址评估、经营分析、货架优化等专业服务。
+          </p>
+        </div>
+
+        <div className="relative z-10 space-y-4">
+          {features.map((f, i) => (
+            <div key={i} className="flex items-center gap-3 text-slate-300">
+              <div className="w-8 h-8 rounded-md bg-amber-500/10 flex items-center justify-center">
+                <f.icon className="w-4 h-4 text-amber-400" />
+              </div>
+              <span className="text-sm">{f.text}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="relative z-10 text-xs text-slate-600">
+          &copy; {new Date().getFullYear()} AI店铺智能诊断系统. 保留所有权利.
+        </div>
+      </div>
+
+      {/* Right: Register Form */}
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-8 overflow-auto">
+        <div className="w-full max-w-md py-4">
+          {/* Mobile logo */}
+          <div className="flex lg:hidden items-center gap-3 mb-6 justify-center">
+            <div className="w-9 h-9 rounded-lg bg-amber-500 flex items-center justify-center">
+              <Store className="w-4 h-4 text-slate-950" />
+            </div>
+            <span className="text-lg font-bold text-slate-100">AI店铺智能诊断系统</span>
+          </div>
+
+          <Card className="border-slate-800 bg-slate-900/50 shadow-xl">
+            <CardHeader className="space-y-1 pb-4">
+              <CardTitle className="text-xl text-slate-100 text-center">创建新账号</CardTitle>
+              <CardDescription className="text-center text-slate-500">
+                填写以下信息完成注册
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {registerError && (
+                <div className="flex items-center gap-2 rounded-md bg-rose-500/10 border border-rose-500/20 px-3 py-2 text-sm text-rose-400">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  {registerError}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="reg-name" className="text-slate-300">
+                    姓名 <span className="text-rose-400">*</span>
+                  </Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Input
+                      id="reg-name"
+                      placeholder="请输入您的姓名"
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value)
+                        if (errors.name) setErrors((prev) => ({ ...prev, name: '' }))
+                      }}
+                      className={cn(
+                        'pl-10 bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-600 focus-visible:border-amber-500 focus-visible:ring-amber-500/20',
+                        errors.name && 'border-rose-500'
+                      )}
+                    />
+                  </div>
+                  {errors.name && <p className="text-xs text-rose-400">{errors.name}</p>}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reg-email" className="text-slate-300">
+                    邮箱地址 <span className="text-rose-400">*</span>
+                  </Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Input
+                      id="reg-email"
+                      type="email"
+                      placeholder="your@email.com"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value)
+                        if (errors.email) setErrors((prev) => ({ ...prev, email: '' }))
+                      }}
+                      className={cn(
+                        'pl-10 bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-600 focus-visible:border-amber-500 focus-visible:ring-amber-500/20',
+                        errors.email && 'border-rose-500'
+                      )}
+                    />
+                  </div>
+                  {errors.email && <p className="text-xs text-rose-400">{errors.email}</p>}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reg-password" className="text-slate-300">
+                    密码 <span className="text-rose-400">*</span>
+                  </Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Input
+                      id="reg-password"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="至少6位字符"
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value)
+                        if (errors.password) setErrors((prev) => ({ ...prev, password: '' }))
+                      }}
+                      className={cn(
+                        'pl-10 pr-10 bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-600 focus-visible:border-amber-500 focus-visible:ring-amber-500/20',
+                        errors.password && 'border-rose-500'
+                      )}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {errors.password && <p className="text-xs text-rose-400">{errors.password}</p>}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reg-confirm" className="text-slate-300">
+                    确认密码 <span className="text-rose-400">*</span>
+                  </Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Input
+                      id="reg-confirm"
+                      type={showConfirm ? 'text' : 'password'}
+                      placeholder="再次输入密码"
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value)
+                        if (errors.confirmPassword) setErrors((prev) => ({ ...prev, confirmPassword: '' }))
+                      }}
+                      className={cn(
+                        'pl-10 pr-10 bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-600 focus-visible:border-amber-500 focus-visible:ring-amber-500/20',
+                        errors.confirmPassword && 'border-rose-500'
+                      )}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirm(!showConfirm)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                    >
+                      {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {errors.confirmPassword && (
+                    <p className="text-xs text-rose-400">{errors.confirmPassword}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reg-phone" className="text-slate-300">
+                    手机号 <span className="text-slate-500">(选填)</span>
+                  </Label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Input
+                      id="reg-phone"
+                      type="tel"
+                      placeholder="11位手机号"
+                      value={phone}
+                      onChange={(e) => {
+                        setPhone(e.target.value)
+                        if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }))
+                      }}
+                      className={cn(
+                        'pl-10 bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-600 focus-visible:border-amber-500 focus-visible:ring-amber-500/20',
+                        errors.phone && 'border-rose-500'
+                      )}
+                    />
+                  </div>
+                  {errors.phone && <p className="text-xs text-rose-400">{errors.phone}</p>}
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <Checkbox
+                      id="agreement"
+                      checked={agreed}
+                      onCheckedChange={(checked) => {
+                        setAgreed(checked === true)
+                        if (errors.agreed) setErrors((prev) => ({ ...prev, agreed: '' }))
+                      }}
+                      className={cn(
+                        'mt-0.5 border-slate-600 data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500',
+                        errors.agreed && 'border-rose-500'
+                      )}
+                    />
+                    <Label htmlFor="agreement" className="text-sm text-slate-400 leading-relaxed cursor-pointer">
+                      我已阅读并同意
+                      <button type="button" className="text-amber-400 hover:text-amber-300 mx-1">
+                        用户协议
+                      </button>
+                      和
+                      <button type="button" className="text-amber-400 hover:text-amber-300 mx-1">
+                        隐私政策
+                      </button>
+                    </Label>
+                  </div>
+                  {errors.agreed && <p className="text-xs text-rose-400">{errors.agreed}</p>}
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold h-10"
+                >
+                  {isLoading ? (
+                    <span className="flex items-center gap-2">
+                      <span className="w-4 h-4 border-2 border-slate-950/30 border-t-slate-950 rounded-full animate-spin" />
+                      注册中...
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <UserCheck className="w-4 h-4" />
+                      注册
+                    </span>
+                  )}
+                </Button>
+              </form>
+
+              <Separator className="bg-slate-800" />
+
+              <p className="text-center text-sm text-slate-500">
+                已有账号？
+                <Link
+                  to="/login"
+                  className="text-amber-400 hover:text-amber-300 font-medium ml-1 inline-flex items-center gap-1 transition-colors"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  立即登录
+                </Link>
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  )
+}
