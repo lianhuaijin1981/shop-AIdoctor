@@ -1,21 +1,13 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router'
 import {
-  LayoutDashboard,
-  MapPin,
-  Activity,
-  Layers,
-  PackageSearch,
-  Users,
-  FileText,
-  ClipboardList,
-  Bot,
-  Settings,
-  Cpu,
-  ChevronLeft,
-  ChevronRight,
+  LayoutDashboard, MapPin, Activity, Layers, PackageSearch,
+  Users, FileText, ClipboardList, Bot, Settings, Cpu,
+  ChevronLeft, ChevronRight,
 } from 'lucide-react'
 import { useAppStore } from '../stores/useAppStore'
+import { useModelStore } from '../stores/useModelStore'
+import { MODEL_INFOS } from '../services/modelAdapters'
 import { cn } from '../lib/utils'
 
 const navItems = [
@@ -33,9 +25,10 @@ const navItems = [
 export default function AppSidebar() {
   const collapsed = useAppStore((s) => s.sidebarCollapsed)
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
-  const aiMode = useAppStore((s) => s.aiMode)
-  const setAIMode = useAppStore((s) => s.setAIMode)
+  const currentProvider = useModelStore((s) => s.currentProvider)
   const [showSettings, setShowSettings] = useState(false)
+
+  const modelName = currentProvider === 'mock' ? '模拟模式' : MODEL_INFOS[currentProvider]?.name
 
   return (
     <aside
@@ -91,18 +84,16 @@ export default function AppSidebar() {
 
       <div className="border-t border-slate-800 p-2 space-y-1 shrink-0">
         <button
-          onClick={() => setAIMode(aiMode === 'mock' ? 'real' : 'mock')}
+          onClick={() => { window.dispatchEvent(new CustomEvent('open-model-config')) }}
           className={cn(
             'flex items-center gap-3 px-2.5 py-2 rounded-md text-sm transition-colors w-full',
-            aiMode === 'real'
-              ? 'bg-emerald-500/10 text-emerald-400'
-              : 'bg-sky-500/10 text-sky-400'
+            currentProvider === 'mock'
+              ? 'bg-sky-500/10 text-sky-400 hover:bg-sky-500/20'
+              : 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
           )}
         >
           <Cpu className="w-[18px] h-[18px] shrink-0" />
-          {!collapsed && (
-            <span className="truncate">{aiMode === 'mock' ? '模拟模式' : 'AI模式'}</span>
-          )}
+          {!collapsed && <span className="truncate">{modelName}</span>}
         </button>
 
         <button
@@ -115,13 +106,7 @@ export default function AppSidebar() {
 
         {showSettings && !collapsed && (
           <div className="px-2.5 py-2 text-xs text-slate-500 space-y-1">
-            <div>API Key 配置</div>
-            <input
-              type="password"
-              placeholder="输入 Gemini API Key"
-              className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-amber-500"
-              onChange={(e) => useAppStore.getState().setApiKey(e.target.value)}
-            />
+            <div>模型配置请使用顶部导航栏的「AI模型」按钮</div>
           </div>
         )}
       </div>

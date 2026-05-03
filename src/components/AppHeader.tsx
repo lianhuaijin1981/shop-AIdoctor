@@ -3,6 +3,7 @@ import { useLocation } from 'react-router'
 import { Search, Bell, Menu, ChevronDown, X } from 'lucide-react'
 import { useAppStore } from '../stores/useAppStore'
 import { cn } from '../lib/utils'
+import ModelConfig from './ModelConfig'
 
 const breadcrumbMap: Record<string, string> = {
   '/': '工作台',
@@ -96,6 +97,10 @@ export default function AppHeader() {
               ))}
             </div>
           )}
+        </div>
+
+        <div className="relative">
+          <ModelConfig />
         </div>
 
         <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
