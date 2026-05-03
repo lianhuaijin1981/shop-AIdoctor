@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState, useCallback } from 'react'
-import { motion, useInView, useAnimation } from 'framer-motion'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { motion, useInView } from 'framer-motion'
 import {
   MapPin, Activity, Camera, Layers, Users, FileText, ClipboardList, GraduationCap,
   PlayCircle, ArrowRight, Zap, Shield, CheckCircle2, Star,
@@ -51,7 +51,7 @@ function StaggerContainer({ children, className = '', stagger = 0.1 }: { childre
 
 const staggerItem = {
   hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' as const } },
 }
 
 /* ------------------------------------------------------------------ */
@@ -101,11 +101,9 @@ function HeroSection() {
     return () => window.removeEventListener('mousemove', handleMove)
   }, [])
 
-  // Headline words for kinetic reveal
   const line1Words = ['AI', '懂你的店']
   const line2Words = ['让数据', '驱动', '经营决策']
 
-  // Trust bar stats with count-up
   const stat1 = useCountUp(10000, 2000)
   const stat2 = useCountUp(98, 2000)
   const stat3 = useCountUp(23, 2000)
@@ -239,8 +237,8 @@ function HeroSection() {
           </div>
           <div className="hidden sm:block w-px h-10 bg-white/[0.08]" />
           <div className="text-center" ref={stat3.ref}>
-            <div className="text-data-md text-amber-accent font-display">+{stat3.count}%</div>
-            <div className="text-body-sm text-fog mt-1">平均提升营业额</div>
+            <div className="text-data-md text-amber-accent font-display">{stat3.count}%</div>
+            <div className="text-body-sm text-fog mt-1">营业额平均提升</div>
           </div>
         </motion.div>
       </div>
@@ -295,7 +293,7 @@ function HeroSection() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Section 2 — Trust Strip (marquee)                                */
+/*  Section 2 — Trust Strip (marquee)                                  */
 /* ------------------------------------------------------------------ */
 
 function TrustStrip() {
@@ -308,9 +306,6 @@ function TrustStrip() {
 
   return (
     <section className="relative py-10 bg-[#0D0D12] border-y border-white/[0.04] overflow-hidden">
-      <div className="text-center mb-6">
-        <span className="text-caption text-fog tracking-widest">已有店主信赖我们的 AI 诊断</span>
-      </div>
       <div className="relative flex overflow-x-hidden group">
         <div className="flex animate-marquee whitespace-nowrap group-hover:[animation-play-state:paused]">
           {doubled.map((s, i) => (
@@ -338,43 +333,51 @@ function TrustStrip() {
 const modules = [
   {
     icon: MapPin,
-    title: 'AI 智能选址',
-    desc: '街景扫描 + 商圈画像 + 租金评估，3分钟出选址报告',
+    title: '智能选址评估',
+    desc: '拍照+语音输入，AI生成商圈画像、选址评分、回本预测',
+    badge: '10积分/次',
   },
   {
     icon: Activity,
     title: '经营健康诊断',
-    desc: '营业额异常归因 + 坪效分析 + 现金流预警',
+    desc: '数据问诊+异常归因，定位营业额下滑根因，生成30-60-90天方案',
+    badge: '10积分/次',
   },
   {
     icon: Camera,
     title: '货架陈列诊断',
-    desc: '拍照识别 SKU，黄金位检测，缺货/价签合规检查',
+    desc: '拍照识别SKU、检测黄金陈列位、发现缺货/价签问题',
+    badge: '10积分/次',
   },
   {
     icon: Layers,
     title: '智能选品优化',
-    desc: '客群画像 + SKU 结构诊断 + 应季选品推荐',
+    desc: '客群画像推断、SKU结构诊断、应季选品推荐、定价策略',
+    badge: '10积分/次',
   },
   {
     icon: Users,
     title: '客群行为分析',
-    desc: '客流时段 + 购买路径 + RFM 分层 + 口碑情感',
+    desc: '客流时段分析、RFM分层、流失预警、口碑情感分析',
+    badge: '10积分/次',
   },
   {
     icon: FileText,
-    title: '合同租约审核',
-    desc: '条款解析 + 风险识别 + 租金对比 + 谈判话术',
+    title: '合同/租约审核',
+    desc: 'PDF上传、条款解析、风险识别、谈判话术生成',
+    badge: '10积分/次',
   },
   {
     icon: ClipboardList,
     title: '诊断报告生成',
-    desc: '一键汇总 10+ 维度诊断结果，PDF 导出可执行',
+    desc: '一键汇总全模块分析，PDF导出，问题优先级排序',
+    badge: '10积分/次',
   },
   {
     icon: GraduationCap,
-    title: '经营知识库',
-    desc: 'RAG 问答 + 案例学习 + 模拟训练，持续赋能店主',
+    title: 'AI经营助手',
+    desc: '知识库问答、成功案例学习、角色模拟训练',
+    badge: '免费',
   },
 ]
 
@@ -386,7 +389,7 @@ function ModulesSection() {
           <span className="text-caption text-amber-accent tracking-widest mb-4 block">AI 诊断全场景覆盖</span>
           <h2 className="font-display text-display-md text-bone mb-4">核心功能</h2>
           <p className="text-body-lg text-fog max-w-xl mx-auto">
-            从选址到经营、从陈列到选品，AI 驱动的完整诊断闭环
+            从选址到经营，从货架到选品，每个环节都有 AI 专业指导
           </p>
         </FadeIn>
 
@@ -405,7 +408,7 @@ function ModulesSection() {
                   <p className="text-body-sm text-fog leading-relaxed flex-1">{m.desc}</p>
                   <div className="mt-4">
                     <span className="inline-flex items-center px-2 py-1 rounded-full text-caption text-amber-accent bg-[rgba(255,184,0,0.1)] border border-[rgba(255,184,0,0.2)]">
-                      10积分/次
+                      {m.badge}
                     </span>
                   </div>
                 </div>
@@ -426,19 +429,19 @@ const steps = [
   {
     num: 1,
     title: '上传/描述',
-    desc: '拍照上传门店照片或语音描述经营问题，AI 自动识别关键信息',
+    desc: '拍照上传门店照片，或用语音描述经营问题',
     icon: <Camera className="w-6 h-6 text-amber-accent" />,
   },
   {
     num: 2,
-    title: 'AI 分析',
-    desc: '大模型 10+ 维度智能评估，精准定位问题根源与改进空间',
+    title: 'AI分析',
+    desc: '大模型从10+维度智能评估，10秒生成诊断',
     icon: <Zap className="w-6 h-6 text-amber-accent" />,
   },
   {
     num: 3,
     title: '获取方案',
-    desc: '生成专业诊断报告与可执行优化方案，立即可落地执行',
+    desc: '专业级诊断报告，可执行、可追踪、可量化',
     icon: <ClipboardList className="w-6 h-6 text-amber-accent" />,
   },
 ]
@@ -448,11 +451,7 @@ function HowItWorksSection() {
     <section className="relative py-24 bg-[#0D0D12]">
       <div className="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn className="text-center mb-16">
-          <span className="text-caption text-amber-accent tracking-widest mb-4 block">简单三步</span>
           <h2 className="font-display text-display-md text-bone mb-4">三步完成门店诊断</h2>
-          <p className="text-body-lg text-fog max-w-xl mx-auto">
-            无需专业知识，AI 引导式操作，快速获得专业诊断结果
-          </p>
         </FadeIn>
 
         <div className="relative">
@@ -475,7 +474,7 @@ function HowItWorksSection() {
                     {step.icon}
                   </div>
 
-                  <h3 className="text-title-md text-bone mb-3">{step.title}</h3>
+                  <h3 className="text-title-lg text-bone mb-3">{step.title}</h3>
                   <p className="text-body-sm text-fog leading-relaxed max-w-xs">{step.desc}</p>
                 </div>
               </FadeIn>
@@ -488,7 +487,7 @@ function HowItWorksSection() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Section 5 — Live Demo Preview                                     */
+/*  Section 5 — Live Demo Preview                                      */
 /* ------------------------------------------------------------------ */
 
 function DemoSection() {
@@ -498,27 +497,14 @@ function DemoSection() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left text */}
           <FadeIn>
-            <span className="text-caption text-amber-accent tracking-widest mb-4 block">实时演示</span>
+            <span className="text-caption text-amber-accent tracking-widest mb-4 block">实时体验</span>
             <h2 className="font-display text-display-md text-bone mb-4">
-              3分钟体验AI门店诊断
+              3分钟，体验AI门店诊断
             </h2>
             <p className="text-body-lg text-fog mb-6 leading-relaxed">
-              上传一张门店货架照片，AI 在数秒内完成 SKU 识别、陈列评分、黄金位置检测，
+              上传一张货架照片，AI 在数秒内完成 SKU 识别、陈列评分、黄金位置检测，
               并给出具体的优化建议。无需专业知识，即可获得专业级诊断。
             </p>
-            <ul className="space-y-3 mb-8">
-              {[
-                '自动识别货架上的所有 SKU 商品',
-                '检测陈列是否符合黄金位置原则',
-                '评估整体陈列评分并给出改进建议',
-                '生成可执行的行动计划',
-              ].map((item, i) => (
-                <li key={i} className="flex items-start gap-3 text-sm text-cloud">
-                  <CheckCircle2 className="w-5 h-5 text-amber-accent shrink-0 mt-0.5" />
-                  {item}
-                </li>
-              ))}
-            </ul>
             <Link to="/app" className="btn-primary">
               立即体验完整功能
               <ArrowRight className="w-4 h-4" />
@@ -599,61 +585,80 @@ function DemoSection() {
 
 const pricingCards = [
   {
-    title: '注册送 100 积分',
-    desc: '可免费体验 10 次完整诊断',
-    highlight: false,
+    title: '注册送100积分',
+    desc: '新用户注册立即获得100积分，可免费体验10次AI诊断',
+    accent: 'green',
     icon: <Star className="w-5 h-5" />,
   },
   {
-    title: '¥100 得 120 积分',
-    desc: '充越多送越多，单次低至 ¥8.3',
-    highlight: true,
+    title: '¥100得120积分',
+    desc: '充越多送越多，充值100元得120积分（含赠送20积分）',
+    accent: 'amber',
     badge: '推荐',
     icon: <Zap className="w-5 h-5" />,
   },
   {
     title: '积分永久有效',
-    desc: '永不过期，随时可用，安心充值',
-    highlight: false,
+    desc: '积分不会过期，随时可用，无时间限制',
+    accent: 'blue',
     icon: <Shield className="w-5 h-5" />,
   },
 ]
 
 function PricingSection() {
+  const accentMap: Record<string, { bg: string; text: string; border: string; cardBg: string }> = {
+    green: {
+      bg: 'bg-[rgba(76,175,124,0.15)]',
+      text: 'text-[#4CAF7C]',
+      border: 'border-[rgba(76,175,124,0.3)]',
+      cardBg: 'from-[rgba(76,175,124,0.08)]',
+    },
+    amber: {
+      bg: 'bg-[rgba(255,184,0,0.15)]',
+      text: 'text-amber-accent',
+      border: 'border-[rgba(255,184,0,0.3)]',
+      cardBg: 'from-[rgba(255,184,0,0.08)]',
+    },
+    blue: {
+      bg: 'bg-[rgba(91,141,239,0.15)]',
+      text: 'text-[#5B8DEF]',
+      border: 'border-[rgba(91,141,239,0.3)]',
+      cardBg: 'from-[rgba(91,141,239,0.08)]',
+    },
+  }
+
   return (
     <section className="relative py-24 bg-[#0D0D12]">
       <div className="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn className="text-center mb-16">
-          <span className="text-caption text-amber-accent tracking-widest mb-4 block">灵活定价</span>
           <h2 className="font-display text-display-md text-bone mb-4">按需付费，无月费压力</h2>
-          <p className="text-body-lg text-fog max-w-xl mx-auto">
-            不用充值大额月费，按诊断次数消费，灵活又划算
-          </p>
         </FadeIn>
 
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6" stagger={0.1}>
-          {pricingCards.map((card, i) => (
-            <motion.div key={i} variants={staggerItem}>
-              <div className={`relative rounded-xl p-6 h-full flex flex-col items-center text-center transition-all duration-300 ${
-                card.highlight
-                  ? 'bg-gradient-to-b from-[rgba(255,184,0,0.08)] to-[rgba(44,45,54,0.6)] border border-[rgba(255,184,0,0.3)]'
-                  : 'glass-card'
-              }`}>
-                {card.badge && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#FFB800] text-[#0D0D12] text-xs font-semibold px-3 py-1 rounded-full">
-                    {card.badge}
-                  </span>
-                )}
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${
-                  card.highlight ? 'bg-[rgba(255,184,0,0.15)] text-amber-accent' : 'bg-white/[0.04] text-cloud'
+          {pricingCards.map((card, i) => {
+            const a = accentMap[card.accent]
+            const isHighlight = card.accent === 'amber'
+            return (
+              <motion.div key={i} variants={staggerItem}>
+                <div className={`relative rounded-xl p-6 h-full flex flex-col items-center text-center transition-all duration-300 ${
+                  isHighlight
+                    ? `bg-gradient-to-b ${a.cardBg} to-[rgba(44,45,54,0.6)] border ${a.border}`
+                    : 'glass-card'
                 }`}>
-                  {card.icon}
+                  {card.badge && (
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#FFB800] text-[#0D0D12] text-xs font-semibold px-3 py-1 rounded-full">
+                      {card.badge}
+                    </span>
+                  )}
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${a.bg} ${a.text}`}>
+                    {card.icon}
+                  </div>
+                  <h3 className="text-title-md text-bone mb-2">{card.title}</h3>
+                  <p className="text-body-sm text-fog flex-1">{card.desc}</p>
                 </div>
-                <h3 className="text-title-md text-bone mb-2">{card.title}</h3>
-                <p className="text-body-sm text-fog flex-1">{card.desc}</p>
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            )
+          })}
         </StaggerContainer>
 
         <FadeIn delay={0.3} className="text-center mt-10">
@@ -668,33 +673,33 @@ function PricingSection() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Section 7 — Customer Testimonials                                */
+/*  Section 7 — Testimonials                                           */
 /* ------------------------------------------------------------------ */
 
 const testimonials = [
   {
-    name: '王建国',
-    role: '便利店店主',
-    avatar: '王',
-    stars: 5,
-    quote:
-      '用了这个AI诊断系统后，我发现自己的货架陈列问题很大。按照系统建议调整后，当月销售额提升了18%，真的太实用了！',
-  },
-  {
-    name: '李秀英',
-    role: '社区超市老板',
-    avatar: '李',
-    stars: 5,
-    quote:
-      '选址评估功能帮我避开了一个人流量看似不错但实际消费力很差的铺位，省下的转让费就够我用好几年了。',
-  },
-  {
-    name: '张小明',
-    role: '连锁茶饮店运营',
+    name: '张明',
+    role: '社区便利店店主',
     avatar: '张',
     stars: 5,
     quote:
-      '我们团队用这个系统给20多家门店做了诊断，每一家都找到了具体的改进点。AI分析比人工巡检效率高太多了。',
+      '以前根本不知道哪里出了问题，AI 诊断帮我发现是饮料备货结构有问题，调整后营业额涨了 15%。',
+  },
+  {
+    name: '李芳',
+    role: '商圈折扣店店长',
+    avatar: '李',
+    stars: 5,
+    quote:
+      '选址功能太实用了！原本想租的铺子 AI 判定竞争度过高，帮我避了一个大坑。',
+  },
+  {
+    name: '王强',
+    role: '学校文具店老板',
+    avatar: '王',
+    stars: 5,
+    quote:
+      '就像请了一位大刘老师当顾问，报告里的改进建议一步步跟着做，三个月坪效提升了 30%。',
   },
 ]
 
@@ -703,11 +708,7 @@ function TestimonialsSection() {
     <section className="relative py-24 bg-[#0D0D12] noise-overlay">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn className="text-center mb-16">
-          <span className="text-caption text-amber-accent tracking-widest mb-4 block">用户反馈</span>
-          <h2 className="font-display text-display-md text-bone mb-4">店主们的真实评价</h2>
-          <p className="text-body-lg text-fog max-w-xl mx-auto">
-            听听他们如何用 AI 数据驱动门店经营决策
-          </p>
+          <h2 className="font-display text-display-md text-bone mb-4">店主们怎么说</h2>
         </FadeIn>
 
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6" stagger={0.15}>
@@ -715,18 +716,18 @@ function TestimonialsSection() {
             <motion.div key={i} variants={staggerItem}>
               <div className="glass-card rounded-xl p-6 h-full flex flex-col relative overflow-hidden">
                 <div className="text-6xl text-[rgba(255,184,0,0.08)] font-serif leading-none mb-2 select-none">"</div>
-                <p className="text-sm text-cloud leading-relaxed mb-6 flex-1">{t.quote}</p>
+                <p className="text-body-lg text-cloud leading-relaxed mb-6 flex-1">{t.quote}</p>
                 <div className="flex items-center gap-3 pt-4 border-t border-white/[0.06]">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#FFB800] to-[#E5A600] flex items-center justify-center text-[#0D0D12] font-bold text-sm">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#FFB800] to-[#E5A600] flex items-center justify-center text-[#0D0D12] font-bold text-sm">
                     {t.avatar}
                   </div>
                   <div className="flex-1">
-                    <div className="text-sm font-medium text-bone">{t.name}</div>
-                    <div className="text-xs text-fog">{t.role}</div>
+                    <div className="text-title-md text-bone">{t.name}</div>
+                    <div className="text-body-sm text-fog">{t.role}</div>
                   </div>
                   <div className="flex gap-0.5">
                     {Array.from({ length: t.stars }).map((_, s) => (
-                      <Star key={s} className="w-3.5 h-3.5 fill-amber-accent text-amber-accent" />
+                      <Star key={s} className="w-4 h-4 fill-amber-accent text-amber-accent" />
                     ))}
                   </div>
                 </div>
@@ -755,11 +756,11 @@ function CTASection() {
             准备好让您的门店更赚钱了吗？
           </h2>
           <p className="text-body-lg text-fog mb-10 max-w-xl mx-auto">
-            加入 10,000+ 店主的行列，用 AI 数据驱动决策
+            加入10,000+店主的行列，用AI数据驱动决策
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
-            <Link to="/register" className="btn-primary py-4 px-10 text-lg">
+            <Link to="/register" className="btn-primary py-4 px-12 text-lg">
               <Zap className="w-5 h-5" />
               立即免费注册，送100积分
             </Link>

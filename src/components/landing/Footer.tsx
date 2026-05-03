@@ -1,23 +1,22 @@
-import { Link } from 'react-router'
 import { Sparkles, Mail, Phone, MapPin } from 'lucide-react'
 
 const productLinks = [
-  '智能选址',
-  '经营诊断',
-  '货架分析',
-  '选品优化',
-  '客群分析',
-  '合同审核',
-  '诊断报告',
-  '知识库',
+  '智能选址评估',
+  '经营健康诊断',
+  '货架陈列诊断',
+  '智能选品优化',
+  '客群行为分析',
+  '合同/租约审核',
+  '诊断报告生成',
+  'AI经营助手',
 ]
 
-const resourceLinks = ['帮助中心', 'API文档', '系统状态']
+const resourceLinks = ['帮助中心', 'API文档', '充值说明', '积分规则', '隐私政策']
 
 const contactInfo = [
-  { icon: <Mail className="w-3.5 h-3.5" />, text: 'support@dianzhi.ai' },
-  { icon: <Phone className="w-3.5 h-3.5" />, text: '400-888-9999' },
-  { icon: <MapPin className="w-3.5 h-3.5" />, text: '北京市朝阳区望京SOHO' },
+  { icon: <Mail className="w-3.5 h-3.5" />, text: 'contact@aistore.com' },
+  { icon: <Phone className="w-3.5 h-3.5" />, text: '400-888-0000' },
+  { icon: <MapPin className="w-3.5 h-3.5" />, text: '深圳市南山区' },
 ]
 
 export default function Footer() {

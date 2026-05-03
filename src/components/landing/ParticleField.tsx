@@ -11,11 +11,10 @@ function Particles() {
   const mouse = useRef(new THREE.Vector3(999, 999, 0))
   const [initialized, setInitialized] = useState(false)
 
-  const { positions, velocities, originalPositions, sizes } = useMemo(() => {
+  const { positions, velocities, originalPositions } = useMemo(() => {
     const pos = new Float32Array(PARTICLE_COUNT * 3)
     const vel = new Float32Array(PARTICLE_COUNT * 3)
     const orig = new Float32Array(PARTICLE_COUNT * 3)
-    const sz = new Float32Array(PARTICLE_COUNT)
     for (let i = 0; i < PARTICLE_COUNT; i++) {
       const x = (Math.random() - 0.5) * 12
       const y = (Math.random() - 0.5) * 8
@@ -29,9 +28,8 @@ function Particles() {
       vel[i * 3] = (Math.random() - 0.5) * 0.002
       vel[i * 3 + 1] = (Math.random() - 0.5) * 0.002
       vel[i * 3 + 2] = (Math.random() - 0.5) * 0.001
-      sz[i] = 0.05 + Math.random() * 0.1 // 0.05 - 0.15
     }
-    return { positions: pos, velocities: vel, originalPositions: orig, sizes: sz }
+    return { positions: pos, velocities: vel, originalPositions: orig }
   }, [])
 
   useEffect(() => {
